@@ -6,7 +6,7 @@ parente , raiz = arquivo.parent, arquivo.parents[1]
 caminho.append(str(raiz))
 
 # CODIGO COPIADO
-from compartilhado.linkzin import Linkzin
+from codigo_compartilhado import Linkzin
 
 # PYGAME
 from pygame          import Color   as Cor , Surface as Superficie , Rect as Retangulo
@@ -112,7 +112,7 @@ if __name__ == "__main__":
     from os                     import getcwd
     from pygame.event           import get      as capturar_evento
     from pygame.time            import Clock    as Relogio
-    from compartilhado.linkzin  import Linkzin
+    from codigo_compartilhado   import Linkzin
     from pygame.image           import load     as carregar_imagem 
     from pygame                 import Surface  as Superficie , KEYDOWN as TECLA_SEGURADA , KEYUP as TECLA_APERTADA , K_LEFT as ESQUERDA , K_RIGHT as DIREITA , K_RETURN as ENTER
     from pygame                 import Event as Evento
