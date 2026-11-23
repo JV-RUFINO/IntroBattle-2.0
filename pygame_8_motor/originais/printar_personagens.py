@@ -23,7 +23,6 @@ from pygame.image            import load     as carregar_imagem
 
 # IMPORTAÇÕES GERAIS
 
-
 '=== CÓGIGO REAL ==='
 
 
