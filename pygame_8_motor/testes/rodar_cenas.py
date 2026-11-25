@@ -8,7 +8,7 @@ parente , raiz = arquivo.parent, arquivo.parents[1]
 caminho.append(str(raiz))
 
 # COMPARTILHADO
-from codigo_compartilhado import Imagem_Opcoes as IOp
+from codigo_compartilhado   import Imagem_Opcoes as IOp
 
 # PARENTE
 try:
@@ -16,15 +16,13 @@ try:
     from rolo_cenas         import Rolo_Cenas       as RC
 except ModuleNotFoundError:
     
-    from .rolo_cenas         import Rolo_Cenas       as RC
+    from .rolo_cenas        import Rolo_Cenas       as RC
 
 # PYGAME
 import pygame
-from pygame             import Surface          as Superficie , KEYDOWN as TECLA_SEGURADA , KEYUP as TECLA_APERTADA , K_LEFT as ESQUERDA , K_RIGHT as DIREITA , K_RETURN as ENTER
-from pygame.image       import load             as carregar_imagem
-from pygame.event       import get              as capturar_evento
-from pygame.time        import Clock            as Relogio
-from pygame.event       import Event            as Evento 
+from pygame                 import Surface          as Superficie , K_RETURN as ENTER
+from pygame.event           import get              as capturar_evento
+from pygame.event           import Event            as Evento 
 
 
 ' === CÓDIGO REAL === '
@@ -36,10 +34,10 @@ class Rodar_Cenas(RC): # RR = Auxilia Na execução das Fases
     running             = True                  # define se a Fase deve continuar rodando
     ultimo_evento       = None                  # variavel dedicada a guardar eventos
 
-    def __init__( _ , *fases_totais : MC | CF , fases_auxiliares : MC | CF = []) -> None:
+    def __init__( _ , *fases_totais : MC | CF , fases_auxiliares : MC | CF = [] ) -> None:
         super().__init__( fases_totais )
-        '_.fases_normais = fases_totais          # Destinado as fases principais. Afetam o loop'
-        _.auxiliares    = RC( fases_auxiliares )  # rolo especializado em eventos instantaneos, que não afetam o loop.'
+
+        _.auxiliares = RC( fases_auxiliares )  # rolo especializado em eventos instantaneos, que não afetam o loop.'
     
     @staticmethod
     def novo_evento( ) -> list:
@@ -47,13 +45,13 @@ class Rodar_Cenas(RC): # RR = Auxilia Na execução das Fases
         return capturar_evento() 
 
     @staticmethod
-    def AUTO_X( todos_eventos , res ):
+    def AUTO_X( todos_eventos : list ) -> bool:
         '* verifica se foi apertado o botão de "X" da superficie'
         for evento in todos_eventos:
             if evento.type == pygame.QUIT:
                 return False
 
-        return res
+        return True
     
     @staticmethod
     def posic_via_ev( rolo_cenas : RC , varios_eventos: list , auto_posic = True ) -> int | None:
@@ -62,7 +60,7 @@ class Rodar_Cenas(RC): # RR = Auxilia Na execução das Fases
         for evento in varios_eventos:
             evento : Evento
 
-            posicao_elo = rolo_cenas.converter_para_int(evento)
+            posicao_elo = rolo_cenas.procurar( evento , converter_int = True )
 
             if type(posicao_elo) == int:
                 rolo_cenas.posicao_Corrente = posicao_elo if auto_posic else rolo_cenas.posicao_Corrente
@@ -83,30 +81,36 @@ class Rodar_Cenas(RC): # RR = Auxilia Na execução das Fases
             novo_evento = [ ev for ev in novo_evento if cena.verificar_evento( ev )]
 
         return cena( receber_screen , info_extra , parente , novo_evento )
-    
+
     def posicionar( _ , novo_index ):
+        '* move a posição do rolo de acordo com o index provido'
         if type( novo_index ) == int:
             if novo_index >= 0:
                 _.avançar( novo_index )
             else:
-                _.retroceder( novo_index*-1 )
+                _.retroceder( novo_index * -1 )
         elif type(novo_index) == Evento or type(novo_index) == list:
             if type(novo_index) == Evento:
                 novo_index = [ novo_index ]
 
-            _.posic_via_ev( _.fases ,novo_index )
+            _.posic_via_ev( _ , novo_index )
 
     def resetar_corrente( _ ):
         '* volta a posição da corrente para 0 e (re)ativa o running'
         _.posicao_Corrente  = 0
         _.running           = True
 
+    def retornar_rolo( _ , aux = False ):
+        '* retorna as fases normais ou os auxiliares'
+        return _ if aux == False else _.auxiliares
+
     def cena_tradicional( _ , receber_screen : Superficie , info_extra = None , novo_evento: list = None ) -> bool:
         '* versão não estatica de "rodar_simples"'
         return _.rodar_simples( _.atual , _ , receber_screen , info_extra , novo_evento )
 
-    def auxiliar( _ , receber_screen : Superficie , info_extra : ... = None , novo_evento: list = None ) -> bool:
+    def auxiliar( _ , receber_screen : Superficie , novo_evento: list , info_extra : ... = None ) -> bool:
         '* focado para cenas/eventos que não alteram o loop principal. Sempre retorna True'
+
         pos = _.posic_via_ev( _.auxiliares , novo_evento , auto_posic = False )
 
         aux : MC = _.auxiliares[pos]
@@ -115,33 +119,29 @@ class Rodar_Cenas(RC): # RR = Auxilia Na execução das Fases
             aux.rodar_elo( receber_screen , info_extra , _ , novo_evento ) # True e False são irrelevantes
         
         return True
-    
-    '''@property
-    def index( _ ) -> int:
-        _.posicao_Corrente
-        '* retorna a posição das fases principais / normais'
-        return _.posicao_Corrente
-    
-    @index.setter
-    def index( _ , novo_index ):
-        if novo_index >= 0:
-            _.posicao_Corrente = novo_index
-
-        elif type(novo_index) == Evento or type(novo_index) == list:
-            if type(novo_index) == Evento:
-                novo_index = [ novo_index ]
-
-            _.posic_via_ev( _.fases ,novo_index )'''
 
     def retornar_origem( _ , resultado : bool ) -> bool:
         '* se existir elo principal -> False volta ao elo principal. Loop será encerrado apenas quando o elo principal retornar False'
         
         teste = _.atual != _.principal
         if teste and resultado == False:
-            _.index = _.principal.posicao_Corrente
+            _.posicionar( _.principal.posicao_Corrente )
 
         return True if teste else resultado
 
+    def adcionar( _ , *novo_elo : MC | CF , auxiliar = False ):
+        '* adciona novos elos pra cena'
+        alvo = _.retornar_rolo( auxiliar )
+
+        for elo in novo_elo:
+            alvo.adc_elo( elo )
+
+    def remover( _ , *elos_existentes : MC | CF , auxiliar = False ):
+        '* remove elos existentes dentro da cena'
+        alvo = _.retornar_rolo( auxiliar )
+        
+        for elo in elos_existentes:
+            alvo.rmv_elo( elo )
 
     
 ' === TESTES === '
@@ -161,7 +161,6 @@ if __name__ == '__main__':
     screen = pygame.display.set_mode((1280, 720))
     clock = pygame.time.Clock()
     running = True
-
 
     def fase(
         screen :Superficie, 
@@ -192,35 +191,47 @@ if __name__ == '__main__':
         print('222222222222')
 
         return True
-
+    
     imagem = IOp(carregar_imagem('banco_dados/Cenarios/cena_battle.png'))
     
     A = MC( fase   , imagem , 0 )
-    B = MC( fase_2 , imagem , 1  , ENTER)
+    B = MC( fase_2 , imagem , 1  , ENTER )
 
+    D = Rodar_Cenas( A , B )
 
-    D = Rodar_Cenas( (A , B) )
+    'D.posicionar( -1 )'
 
-
+    print(len(D))
     
     #  GAME LOOP
     while running:
         # poll for events
         # pygame.QUIT event means the user clicked X to close your window
 
-        eventos = pygame.event.get()
-        for event in eventos:
+        eventos = Rodar_Cenas.novo_evento()
+        '''for event in eventos:
             event : Evento
 
             if event.type == pygame.QUIT:
                 running = False
 
-                break
+                break'''
+        if Rodar_Cenas.AUTO_X( eventos ) == False:
+            running = False
+            
+            break
 
-        'Rodar_Cenas.cena_tradicional( screen )'
-        
+        screen.fill("purple")
+
+        'Rodar_Cenas.rodar_simples( A , None , screen )'
+
+        '''D.auxiliar( screen , eventos)'''
+
+        D.posicionar( eventos )
+
         D.cena_tradicional( screen )
-    
+
+        pygame.display.flip()
 
     pygame.quit()
       

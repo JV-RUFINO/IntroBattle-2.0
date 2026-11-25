@@ -35,13 +35,20 @@ class Rolo_Cenas: # RC = Conjunto de Fases / Micro_Cenas(MC)
             while not(any([type(elos[0]) == MC , type(elos[0]) == CF])):
                 elos = elos[0]
         except IndexError:
-            ...
+            pass
         
         _.fases = list(elos)
+
+        for elo in _.fases:
+            elo : MC
+
+            elo.posicionar( _ )
  
     def __filtrar_micro_cena( _ , funcao : function ) -> MC | None :
         '* com base no fases de MCs , retorna o primeiro MC que corresponda as exigencias definidas pela função.'
         res = filtrar_classe( _.fases , funcao )
+        '''print(funcao)
+        print(res)'''
         return None if len(res) == 0 else res[0] # MC() / None
 
     def __acao_geral_mc( _ , funcao_mc : str , parametro: ... ) -> None:
@@ -51,7 +58,7 @@ class Rolo_Cenas: # RC = Conjunto de Fases / Micro_Cenas(MC)
     def __mover_posicao_corrente( fase ):
         def decorator( *args , **kwargs ) -> bool:
             _       : Rolo_Cenas = args[0]
-            numero  : int        = args[1]
+            numero  : int        = 1 if len(args) == 1 else args[1]
 
             fase( _ , numero )
 
@@ -67,7 +74,7 @@ class Rolo_Cenas: # RC = Conjunto de Fases / Micro_Cenas(MC)
     @property
     def atual( _ ) -> CF | MC | None: 
         '* retorna o MC que está sendo/será executado'
-        return _.__filtrar_micro_cena( lambda x: x.posicao_Corrente == x.posicao_Corrente ) 
+        return _.__filtrar_micro_cena( lambda x: x.posicao_Corrente == _.posicao_Corrente ) 
 
     @property
     def principal( _ ) -> CF | MC | None:
@@ -89,7 +96,8 @@ class Rolo_Cenas: # RC = Conjunto de Fases / Micro_Cenas(MC)
         '* retorna a imagem usada dentro da fase/MC'
         return _.backgrounds[_.posicao_Corrente]
 
-    def procurar( _ , parametro : ... ) -> CF | MC | None:
+    def procurar( _ , pista : ... , converter_int = False ) -> CF | MC | None:
+        '* procura uma fase com base na pista trazida e retorna uma fase ou a sua posição dentro do rolo'
         '''
         int     = a posição diante do fases   / Ex: procurar(0)    -> primeiro elo no fases
         str     = nome da função desejada       / Ex: procurar("ex") -> MC com nome "ex"
@@ -97,13 +105,18 @@ class Rolo_Cenas: # RC = Conjunto de Fases / Micro_Cenas(MC)
         '''
         
         tipo = [int , str , Evento]
-        acao = [ lambda z: z.posicao_Corrente == parametro , 
-                    lambda w: w.nome == parametro , 
-                        lambda ç: ç.verificar_evento( parametro ) ]
+        acao = [ lambda z: z.posicao_Corrente == pista , 
+                    lambda w: w.nome == pista , 
+                        lambda ç: ç.verificar_evento( pista ) ]
 
         for numero in range(len(tipo)):
-            if type(parametro) == tipo[numero]:
-                return _.__filtrar_micro_cena( acao[numero] )
+            if type(pista) == tipo[numero]:
+                micro_cena = _.__filtrar_micro_cena( acao[numero] )
+
+                if micro_cena != None and converter_int:
+                    micro_cena = micro_cena.posicao_Corrente
+
+                return micro_cena 
     
     def eventos_gravados( _ , formato = list , condicao = any ) -> list[tuple[Evento,Evento]]:
         '''* retorna todos os eventos gravados dentro dos MCs
@@ -118,13 +131,6 @@ class Rolo_Cenas: # RC = Conjunto de Fases / Micro_Cenas(MC)
             return { _.fases[numero].nome : resultado[numero] for numero in range(len(resultado))}
 
         return formato(resultado)
-    
-    def converter_para_int( _ , parametro : ... ) -> int | None:
-        '* retorna a posição da micro_cena de acordo com o parametro utilizado'
-        micro_cena = _.procurar( parametro )
-
-        if micro_cena != None:
-            return micro_cena.posicao_Corrente
         
     def redimensionar_backg_all( _ , superficie ):
         '* redimenciona todos os backgrounds'
@@ -221,9 +227,11 @@ if __name__ == '__main__':
     imagem = Iop(carregar_imagem('banco_dados/Cenarios/cena_battle.png'))
     
     A = MC( fase   , imagem , 0 , None , TECLA_APERTADA)
-    B = MC( fase_2 , imagem , 1 , ENTER )
+    B = MC( fase_2 , imagem , 0 , ENTER )
 
-    C = Rolo_Cenas( A , B )
+    C = B + A # A primeira Cena é a representante
+
+    D = Rolo_Cenas( C )
 
     # Example file showing a basic pygame "game loop"
     import pygame
@@ -234,16 +242,11 @@ if __name__ == '__main__':
     clock = pygame.time.Clock()
     running = True
 
+    D.adc_elo(A)
 
-    '''C.definir_posicao_geral()
-    C.redimencionar_backg_all( screen )'''
+    D.rmv_elo( A )
 
-    'print(C[0])'
-
-    '''C.redimensionar_backg_all( screen )
-    C.definir_posicao_geral()'''
-
-    print(C)
+    print(D.fases)
 
     while running:
         # poll for events
@@ -270,9 +273,9 @@ if __name__ == '__main__':
                     running = False
 
                     break'''
-            screen.fill("purple")
-            
-            C.atual( screen )
+        screen.fill("purple")
+        
+        'D.principal( screen )'
 
         # fill the screen with a color to wipe away anything from last frame
         ''

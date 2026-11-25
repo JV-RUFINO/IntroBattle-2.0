@@ -91,7 +91,7 @@ class Micro_Cena:   # MC = Fase Individual
         # NAO ALTERAR SEM VERIFICAR ROLO_CENAS
         if _ in rolo_cenas:
             _.posicao_Corrente = rolo_cenas.fases.index( _ )
-
+            
     def printar_background( _ , screen : Superficie ) -> None: # 
         '* printa a imagem(background) na superficie'
         _.background( screen , ( 0 , 0 ) )
@@ -129,23 +129,21 @@ class Micro_Cena:   # MC = Fase Individual
 
 
 class Cena_Fundida:
+    '### 2 ou mais Cenas se fundem para rodar em conjunto. A primeira cena é a representante do todo'
     def __init__( _ , *cenas : Micro_Cena ):
         try:
             _.cenas = list(*cenas) # [ Printar_Singular(personagem=..., escala=..., eventos_gravados=...) , ... ]
         except TypeError:
             _.cenas = list(cenas)  # [ Printar_Singular(personagem=..., escala=..., eventos_gravados=...), Printar_Singular(personagem=..., escala=..., eventos_gravados=...), ... ]
-        
-        '''função_original  : function          # essa função será repetida infinitamente enquanto a fase não for concluída
-        background       : IOp               # Imagem_Opcoes( Superficie('caminho/para/imagem.png') ) 
-        posicao_Corrente : int        = -1   # caso dado, informa a posição desse MC dentro da corrente
-
-        ev_chave         : int        = None # "ENTER"      / "RIGHT"   / ...
-        ev_tipo          : int        = None # "KEYDOWN"    / "KEYUP"   / ...'''
     
     @property
     def cena_representante( _ ) -> Micro_Cena:
         '* Cena que representa todo o conjunto'
         return _.cenas[0]
+
+    @property
+    def função_original( _ ) -> function:
+        return _.cena_representante.função_original
     
     @property
     def nome( _ ) -> str:
@@ -194,6 +192,10 @@ class Cena_Fundida:
     def posicao_Corrente( _ ):
         return _.cena_representante.posicao_Corrente
 
+    @posicao_Corrente.setter
+    def posicao_Corrente( _ , numero ):
+        _.cena_representante.posicao_Corrente = numero
+
     @property
     def principal( _ ) -> bool | None:
         '* retorna a hierarquia da Micro_Cena diante de um conjunto superior'
@@ -235,8 +237,9 @@ class Cena_Fundida:
     def posicionar( _ , rolo_cenas ) -> None:
         '* automaticamente verifica a posição dentro de um conjunto superior'
         # NAO ALTERAR SEM VERIFICAR ROLO_CENAS
-        if _ in rolo_cenas:
-            _.posicao_Corrente = rolo_cenas.estoque.index( _ )
+        
+        if _ in rolo_cenas:           
+            _.posicao_Corrente = rolo_cenas.fases.index( _ )
 
     def printar_background( _ , screen : Superficie ) -> None: # 
         '* printa a imagem(background) na superficie'
