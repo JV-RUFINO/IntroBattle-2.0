@@ -8,19 +8,19 @@ parente , raiz = arquivo.parent, arquivo.parents[1]
 caminho.append(str(raiz))
 
 # COMPARTILHADO
-from codigo_compartilhado   import Imagem_Opcoes as IOp
+from codigo_compartilhado   import Imagem_Opcoes    as IOp
 
 # PARENTE
 try:
     from cenas_fundidas     import Micro_Cena       as MC , Cena_Fundida as CF
     from rolo_cenas         import Rolo_Cenas       as RC
 except ModuleNotFoundError:
-    
+    from .cenas_fundidas    import Micro_Cena       as MC , Cena_Fundida as CF
     from .rolo_cenas        import Rolo_Cenas       as RC
 
 # PYGAME
 import pygame
-from pygame                 import Surface          as Superficie , K_RETURN as ENTER
+from pygame                 import Surface          as Superficie 
 from pygame.event           import get              as capturar_evento
 from pygame.event           import Event            as Evento 
 
@@ -49,9 +49,9 @@ class Rodar_Cenas(RC): # RR = Auxilia Na execução das Fases
         '* verifica se foi apertado o botão de "X" da superficie'
         for evento in todos_eventos:
             if evento.type == pygame.QUIT:
-                return False
+                return True
 
-        return True
+        return False
     
     @staticmethod
     def posic_via_ev( rolo_cenas : RC , varios_eventos: list , auto_posic = True ) -> int | None:
@@ -77,7 +77,7 @@ class Rodar_Cenas(RC): # RR = Auxilia Na execução das Fases
         # index          = ...
         # novo_evento    = lista de eventos que foram capturados no loop principal do jogo, e que podem ser usados para interagir com a fase
 
-        if any( [ev != None for ev in cena.evs] ) and type(novo_evento) == None:
+        if any( [ev != None for ev in cena.evs] ) and type(novo_evento) != None:
             novo_evento = [ ev for ev in novo_evento if cena.verificar_evento( ev )]
 
         return cena( receber_screen , info_extra , parente , novo_evento )
@@ -85,6 +85,8 @@ class Rodar_Cenas(RC): # RR = Auxilia Na execução das Fases
     def posicionar( _ , novo_index ):
         '* move a posição do rolo de acordo com o index provido'
         if type( novo_index ) == int:
+            if novo_index == 0:
+                _.retroceder( 9999999999999 )
             if novo_index >= 0:
                 _.avançar( novo_index )
             else:
@@ -106,7 +108,10 @@ class Rodar_Cenas(RC): # RR = Auxilia Na execução das Fases
 
     def cena_tradicional( _ , receber_screen : Superficie , info_extra = None , novo_evento: list = None ) -> bool:
         '* versão não estatica de "rodar_simples"'
-        return _.rodar_simples( _.atual , _ , receber_screen , info_extra , novo_evento )
+
+        _.running = _.rodar_simples( _.atual , _ , receber_screen , info_extra , novo_evento )
+
+        return _.running
 
     def auxiliar( _ , receber_screen : Superficie , novo_evento: list , info_extra : ... = None ) -> bool:
         '* focado para cenas/eventos que não alteram o loop principal. Sempre retorna True'
@@ -120,14 +125,14 @@ class Rodar_Cenas(RC): # RR = Auxilia Na execução das Fases
         
         return True
 
-    def retornar_origem( _ , resultado : bool ) -> bool:
+    def retornar_origem( _ ) -> bool:
         '* se existir elo principal -> False volta ao elo principal. Loop será encerrado apenas quando o elo principal retornar False'
         
         teste = _.atual != _.principal
-        if teste and resultado == False:
+        if teste and _.running == False:
             _.posicionar( _.principal.posicao_Corrente )
 
-        return True if teste else resultado
+        return True if teste else _.running
 
     def adcionar( _ , *novo_elo : MC | CF , auxiliar = False ):
         '* adciona novos elos pra cena'
@@ -160,19 +165,17 @@ if __name__ == '__main__':
     pygame.init()
     screen = pygame.display.set_mode((1280, 720))
     clock = pygame.time.Clock()
-    running = True
 
     def fase(
         screen :Superficie, 
             info_extra : ...        = None,
                 parente : RC        = None,
                     eventos:list    = None):
-        
-        '''for evento in eventos:
-            if evento.type == TECLA_SEGURADA:
-                if evento.key == ENTER:
-                    print('Entrou na fase 2')
-                    parente.posicao_Corrente = 1'''
+
+        for ev in eventos:
+            if ev.type == TECLA_APERTADA:
+                if ev.key == ENTER:
+                    return False
 
         return True
 
@@ -181,12 +184,6 @@ if __name__ == '__main__':
             info_extra : ...        = None,
                 parente : RC        = None,
                     eventos:list    = None):
-        
-        '''for evento in eventos:
-            if evento.type == TECLA_SEGURADA:
-                if evento.key == ENTER:
-                    print('Entrou na fase original')
-                    parente.posicao_Corrente = 0'''
 
         print('222222222222')
 
@@ -199,37 +196,24 @@ if __name__ == '__main__':
 
     D = Rodar_Cenas( A , B )
 
-    'D.posicionar( -1 )'
-
     print(len(D))
     
     #  GAME LOOP
-    while running:
+    while D.running:
         # poll for events
         # pygame.QUIT event means the user clicked X to close your window
 
         eventos = Rodar_Cenas.novo_evento()
-        '''for event in eventos:
-            event : Evento
-
-            if event.type == pygame.QUIT:
-                running = False
-
-                break'''
-        if Rodar_Cenas.AUTO_X( eventos ) == False:
-            running = False
+        if Rodar_Cenas.AUTO_X( eventos ):
+            D.running = False
             
             break
 
         screen.fill("purple")
 
-        'Rodar_Cenas.rodar_simples( A , None , screen )'
+        'D.posicionar( eventos )'
 
-        '''D.auxiliar( screen , eventos)'''
-
-        D.posicionar( eventos )
-
-        D.cena_tradicional( screen )
+        D.cena_tradicional( screen , novo_evento=eventos)
 
         pygame.display.flip()
 

@@ -19,7 +19,6 @@ except ModuleNotFoundError:
     from .cenas_fundidas        import Cena_Fundida     as CF , Micro_Cena as MC
 
 # PYGAME
-from    pygame.image            import load             as carregar_imagem
 from    pygame.event            import Event            as Evento 
 
 
@@ -47,8 +46,6 @@ class Rolo_Cenas: # RC = Conjunto de Fases / Micro_Cenas(MC)
     def __filtrar_micro_cena( _ , funcao : function ) -> MC | None :
         '* com base no fases de MCs , retorna o primeiro MC que corresponda as exigencias definidas pela função.'
         res = filtrar_classe( _.fases , funcao )
-        '''print(funcao)
-        print(res)'''
         return None if len(res) == 0 else res[0] # MC() / None
 
     def __acao_geral_mc( _ , funcao_mc : str , parametro: ... ) -> None:
@@ -198,31 +195,18 @@ if __name__ == '__main__':
             info_extra : ... = None,
                 index : int = None,
                     eventos:list = None):
-            '''for evento in eventos:
-                if evento.type == TECLA_APERTADA:
-                    if evento.key == ENTER:
-                        index[1]'''
     
-            "print('Fase rodando')"
-    
-            return True
+        return True
 
     def fase_2(
-            screen :Superficie, 
-                info_extra : ... = None,
-                    index : int = None,
-                        eventos:list = None):
-                """for evento in eventos:
-                    if evento.type == KEYUP:
-                        '''if evento.key == ENTER:
-                            C = Caçadora()
-                            index.CT = C.dialogo_combate()
-        
-                            index[1]'''"""
-        
-                print('222222222222')
-        
-                return True
+        screen :Superficie, 
+            info_extra : ... = None,
+                index : int = None,
+                    eventos:list = None):
+    
+        print('222222222222')
+
+        return True
 
     imagem = Iop(carregar_imagem('banco_dados/Cenarios/cena_battle.png'))
     
@@ -252,14 +236,7 @@ if __name__ == '__main__':
         # poll for events
         # pygame.QUIT event means the user clicked X to close your window
 
-        'print(type(pygame.event.get()))'
         eventos = pygame.event.get()
-
-        'print(eventos)'
-
-        '''if A.verificar_evento(eventos):
-            print(":)")'''
-        
         for event in eventos:
             event : Evento
 
@@ -268,20 +245,10 @@ if __name__ == '__main__':
 
                 break
 
-            '''if event.type == TECLA_APERTADA:
-                if event.key == ENTER:
-                    running = False
-
-                    break'''
         screen.fill("purple")
-        
-        'D.principal( screen )'
-
         # fill the screen with a color to wipe away anything from last frame
-        ''
 
         # RENDER YOUR GAME HERE
-        'C( screen , novo_evento = eventos ,index= C.estoque_elos)'
 
         # flip() the display to put your work on screen
         pygame.display.flip()
