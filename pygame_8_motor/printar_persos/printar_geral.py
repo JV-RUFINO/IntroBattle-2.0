@@ -16,7 +16,7 @@ from pygame                 import Surface              as Superficie
 
 # IMPORTAÇÕES GERAIS
 
-from printar                import Printar_Singular
+from printar_singular       import Printar_Singular
 from printar_conjunto       import Printar_Conjunto
 
 

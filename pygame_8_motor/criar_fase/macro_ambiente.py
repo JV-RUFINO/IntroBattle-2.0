@@ -9,27 +9,19 @@ caminho.append(str(raiz))
 
 # PARENTE
 try:
-    from micro_cena                 import Micro_Cena           as MC
-    from rolo_cenas                 import Rolo_Cenas           as RC
-    from rodar_cenas                import Rodar_Cenas          as RR
-    from ambiente_interativo        import Ambiente_Interativo  as AI
+    from micro_cenas            import Micro_Cena           as MC
+    from rolo_cenas             import Rolo_Cenas           as RC
+    from rodar_cenas            import Rodar_Cenas          as RR
+    from ambiente_interativo    import Ambiente_Interativo  as AI
 except ModuleNotFoundError:
-    from .micro_cena                 import Micro_Cena           as MC
-    from .rolo_cenas                 import Rolo_Cenas           as RC
-    from .rodar_cenas                import Rodar_Cenas          as RR
-    from .ambiente_interativo        import Ambiente_Interativo  as AI
-
-# ESSENCIAIS
-from codigo_compartilhado       import Linkzin
+    from .micro_cenas           import Micro_Cena           as MC
+    from .rolo_cenas            import Rolo_Cenas           as RC
+    from .rodar_cenas           import Rodar_Cenas          as RR
+    from .ambiente_interativo   import Ambiente_Interativo  as AI
 
 # PYGAME
 import pygame
-from pygame             import Surface          as Superficie , KEYDOWN as TECLA_SEGURADA , KEYUP as TECLA_APERTADA , K_LEFT as ESQUERDA , K_RIGHT as DIREITA , K_RETURN as ENTER
-from pygame.image       import load             as carregar_imagem
-from pygame.event       import Event            as Evento 
-
-# IMPORTAÇÕES GERAIS
-from os import getcwd
+from pygame                     import Surface              as Superficie
 
 
 ' === CÓDIGO REAL === '

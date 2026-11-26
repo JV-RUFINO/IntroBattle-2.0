@@ -8,31 +8,29 @@ parente , raiz = arquivo.parent, arquivo.parents[1]
 caminho.append(str(raiz))
 
 # COMPARTILHADO 
-from codigo_compartilhado import Imagem_Opcoes as IOp
+from codigo_compartilhado   import Imagem_Opcoes    as IOp
 
 # PARENTE
 try:
-    from micro_cena                 import Micro_Cena           as MC
-    from rolo_cenas                 import Rolo_Cenas           as RC
-    from rodar_cenas                import Rodar_Cenas          as RR
+    from micro_cenas        import Micro_Cena       as MC , Cena_Fundida as CF
+    from rolo_cenas         import Rolo_Cenas       as RC
+    from rodar_cenas        import Rodar_Cenas      as RR
 except ModuleNotFoundError:
-    from .micro_cena                 import Micro_Cena           as MC
-    from .rolo_cenas                 import Rolo_Cenas           as RC
-    from .rodar_cenas                import Rodar_Cenas          as RR
+    from .micro_cenas       import Micro_Cena       as MC , Cena_Fundida as CF
+    from .rolo_cenas        import Rolo_Cenas       as RC
+    from .rodar_cenas       import Rodar_Cenas      as RR
     
 # ESSENCIAIS
-from codigo_compartilhado    import Linkzin
+from codigo_compartilhado   import Linkzin
 
 # PYGAME
 import pygame
-from pygame             import Surface          as Superficie , KEYDOWN as TECLA_SEGURADA , KEYUP as TECLA_APERTADA , K_LEFT as ESQUERDA , K_RIGHT as DIREITA , K_RETURN as ENTER
-from pygame.image       import load             as carregar_imagem
-from pygame.event       import Event            as Evento 
-from pygame             import Clock            as Relogio
+from pygame                 import Surface          as Superficie , KEYUP as TECLA_APERTADA 
+from pygame                 import Clock            as Relogio
+from pygame.image           import load             as carregar_imagem 
 
 # IMPORTAÇÕES GERAIS
-from os import getcwd
-from json import load as carregar_json
+from os                     import getcwd
 
 
 ' === CÓDIGO REAL === '
@@ -77,7 +75,29 @@ class Adicionar_Fase(Criar_Fase):
         _.fonte  = fonte
 
     def __call__( _ , funcao ) -> Ambiente_Interativo:
-        _.fonte.fases_normais + _.criar_MC( funcao , len( _.fonte.fases_normais ) )
+        _.fonte + _.criar_MC( funcao , len( _.fonte.fases ) )
+
+        _.fonte.definicoes_extras[0] = 0
+        _.fonte.definicoes_extras[1] = len(_.fonte.auxiliares) if len(_.fonte.auxiliares) > 1 else 0
+
+        return _.fonte
+
+class Fundir_Fases:
+    '### Decorador que funde uma micro-cena com outra. Funciona apenas com a ultima cena armazenada'
+    def __init__( _ , fonte: Ambiente_Interativo ):
+        _.fonte = fonte
+
+    def criar_MC( _ , funcao : function ):
+        # O primeiro MC tem posição 0
+        return MC( funcao , None , len( _.fonte.fases ) , ev_chave = None , ev_tipo = None )
+
+    def __call__( _ , funcao ) -> Ambiente_Interativo:
+        novo = _.fonte.ultimo_adcionado + _.criar_MC( funcao )
+
+        aux = True if _.fonte.definicoes_extras[0] == 1 else False
+
+        _.fonte.remover( _.fonte.ultimo_adcionado   , auxiliar = aux )
+        _.fonte.adcionar( novo                      , auxiliar = aux )
 
         return _.fonte
     
@@ -93,26 +113,57 @@ class Adicionar_Auxiliar:
         return MC( funcao , None , len( _.fonte.auxiliares ) , ev_chave = _.chave , ev_tipo = _.tipo )
 
     def __call__( _ , funcao : function ) -> Ambiente_Interativo:
-        _.fonte.auxiliares + _.criar_MC( funcao )
+        _.fonte.auxiliares.adc_elo( _.criar_MC( funcao ) )
+
+        _.fonte.definicoes_extras[0] = 1
+        _.fonte.definicoes_extras[1] = len(_.fonte.auxiliares) if len(_.fonte.auxiliares) > 1 else 0
 
         return _.fonte
 
 
 class Ambiente_Interativo(RR):
     '### Transforme funções em fases pygame!'
-    def __init__( _ , fases : RC , centralizar = True , fps_limit : int = 60 , auto_X = True ):
-        super().__init__( fases )
+    def __init__( _ , *fases : MC | CF , aux = [] , centralizar = True , fps_limit : int = 60 , auto_X = True ):
+        super().__init__( fases , fases_auxiliares = aux )
 
         _.fps_limit   : int     = fps_limit
         _.auto_X      : bool    = auto_X
         _.relogio     : Relogio = Relogio()
         _.centralizar : bool    = centralizar
 
+        _.definicoes_extras     = [ 0 , 0 ] 
+
     @staticmethod
     def caminho_comum():
         return Linkzin( getcwd() , 'banco_dados' , 'Cenarios' )
 
-    def Fase_Adicional( _ , *background: str , ev_chave = None , ev_tipo = None, caminho_comum = True , tipo = ".png" ):
+    @property
+    def index( _ ):
+        return _.posicao_Corrente
+
+    @index.setter
+    def index( _ , novo ):
+        _.posicionar( novo )
+
+    @property
+    def ultimo_adcionado( _ ):
+        abc = [ _.fases , _.auxiliares ]
+
+        return abc[_.definicoes_extras[0]][_.definicoes_extras[1]]
+
+    def Adcional( _ ):
+        def Decorator( funcao_extra : function ):
+            @Fundir_Fases( _ )
+            def Last( *args , **kwargs ) -> bool:
+                result = funcao_extra( *args , **kwargs )
+
+                return result
+
+            return Last
+
+        return Decorator
+
+    def Nova_Fase( _ , *background: str , ev_chave = None , ev_tipo = None, caminho_comum = True , tipo = ".png" ):
         def Second_Decorator( funcao_extra : function ):
             @Adicionar_Fase( *background , fonte= _ , ev_chave= ev_chave , ev_tipo= ev_tipo , caminho_comum= caminho_comum , tipo= tipo )
             def Third_Last( *args , **kwargs ) -> bool:
@@ -138,13 +189,13 @@ class Ambiente_Interativo(RR):
 
     def criacao_fase( _ , receber_screen : Superficie , info_extra = None ) -> None:
         '* parte especializada em criar a fase'
-        if len(_.auxiliares) > 0:
-            _.auxiliar( receber_screen , info_extra , _.ultimo_evento )
+        if len(_.auxiliares) > 0 and _.ultimo_evento != None:
+            _.auxiliar( receber_screen , _.ultimo_evento , info_extra )
 
-        _.running = _.rodar_tradicional( receber_screen , info_extra , _.ultimo_evento ) 
+        _.cena_tradicional( receber_screen , info_extra , _.ultimo_evento ) 
 
-        if _.centralizar:
-            _.running = _.retornar_origem( _.running )
+        if _.centralizar and _.running == False:
+            _.running = _.retornar_origem( )
         
         pygame.display.flip()
 
@@ -160,11 +211,11 @@ class Ambiente_Interativo(RR):
             # FASE SENDO CRIADA
 
             _.criacao_fase( receber_screen , info_extra )
-            
+
             # FASE SENDO CRIADA
 
-            if _.auto_X:
-                _.running = _.AUTO_X( _.ultimo_evento , _.running )
+            if _.auto_X and _.AUTO_X( _.ultimo_evento ):
+                _.running = False
 
             _.relogio.tick( _.fps_limit )  # limits FPS to 60
         
@@ -173,7 +224,7 @@ class Ambiente_Interativo(RR):
     def chamar_ambiente( _ , receber_screen : Superficie , info_extra = None ) -> bool:
         '* redmenciona o background , reseta e roda a corrente'
         
-        _.fases_normais.redimencionar_backg_all( receber_screen )
+        _.redimensionar_backg_all( receber_screen )
         
         _.resetar_corrente()
 
@@ -205,6 +256,8 @@ if __name__ == '__main__':
     from pygame.image           import load     as carregar_imagem 
     from pygame                 import Surface  as Superficie , KEYDOWN as TECLA_SEGURADA , KEYUP as TECLA_APERTADA , K_LEFT as ESQUERDA , K_RIGHT as DIREITA , K_RETURN as ENTER
 
+    from pygame.event           import Event            as Evento 
+
     # pygame setup
     pygame.init()
     screen = pygame.display.set_mode((1280, 720))
@@ -215,25 +268,42 @@ if __name__ == '__main__':
             info_extra : ...        = None,
                 parente : Ambiente_Interativo       = None,
                     eventos:list    = None):
-        
-        for evento in eventos:
-            if evento.type == TECLA_SEGURADA:
-                if evento.key == ENTER:
-                    print('Entrou na fase 2')
-                    parente.index = 1
 
-        print(eventos)
+        'print(eventos)'
+
+        'print(parente.ultimo_adcionado)'
 
         return True
 
-    @fase.Fase_Adicional( "cena_battle" , ev_chave= ENTER , ev_tipo= TECLA_APERTADA )
+    @fase.Adcional( )
+    def adcional(
+        screen :Superficie, 
+            info_extra : ...        = None,
+                parente : Ambiente_Interativo       = None,
+                    eventos:list    = None):
+
+        'print(eventos)'
+        for evento in eventos:
+            if evento.type == TECLA_SEGURADA:
+                if evento.key == ENTER:
+                    
+                    parente.index =  1 
+
+                    print(":()")
+
+        return True
+
+    @fase.Nova_Fase( "cena_battle" , ev_chave= ENTER , ev_tipo= TECLA_APERTADA )
     def fase_2(
         screen :Superficie, 
             info_extra : ...        = None,
                 parente : Ambiente_Interativo        = None,
                     eventos:Evento    = None):
-        
-        '''for evento in eventos:
+
+
+        print(eventos)
+        '''print(eventos)
+        for evento in eventos:
             if evento.type == TECLA_SEGURADA:
                 if evento.key == ENTER:
                     print('Entrou na fase original')
@@ -244,7 +314,7 @@ if __name__ == '__main__':
         '''if len(eventos) > 0:
             return False'''
 
-        print(eventos)
+        'print(eventos)'
 
         return True
 
@@ -257,20 +327,16 @@ if __name__ == '__main__':
 
         print(3333333333)
 
-    imagem = carregar_imagem('banco_dados/Cenarios/cena_battle.png')
-    
-    A = MC( fase   , imagem , 0 )
-    B = MC( fase_2 , imagem , 1 , ENTER )
+    @fase.Adcional( )
+    def adcional(
+        screen :Superficie, 
+            info_extra : ...        = None,
+                parente : Ambiente_Interativo       = None,
+                    eventos:list    = None):
 
-    C = RC( [A , B] )
-
-    'D = Rodar_Cenas( C , 60 , True )'
+        print(eventos)
 
     #  GAME LOOP
-
-    evento = capturar_evento()
-
-    print(evento)
 
     fase( screen )
     

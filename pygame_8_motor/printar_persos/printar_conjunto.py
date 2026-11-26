@@ -15,7 +15,7 @@ from criar_personagens       import Personagem
 from pygame                  import Surface             as Superficie 
 
 # IMPORTAÇÕES GERAIS
-from printar                 import Printar_Singular
+from printar_singular        import Printar_Singular
 
 
 '=== CÓGIGO REAL ==='

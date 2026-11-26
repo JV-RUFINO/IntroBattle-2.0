@@ -8,16 +8,15 @@ parente , raiz = arquivo.parent, arquivo.parents[1]
 caminho.append(str(raiz))
 
 # CODIGO COMPARTILHADO
-from codigo_compartilhado import Imagem_Opcoes as IOp
+from codigo_compartilhado import Imagem_Opcoes  as IOp
 
 # PYGAME
-from pygame.image       import load     as carregar_imagem
-from pygame.transform   import scale    as imagem_escala
-from pygame.event       import Event    as Evento 
+from pygame.image         import load           as carregar_imagem
+from pygame.event         import Event          as Evento 
 
 # IMPORTAÇÕES GERAIS
-from dataclasses        import dataclass
-from micro_cena import Micro_Cena
+from dataclasses          import dataclass
+
 
 ' === CÓDIGO REAL === '
 
@@ -298,8 +297,6 @@ if __name__ == '__main__':
     from codigo_compartilhado   import Linkzin
     from pygame.image           import load     as carregar_imagem 
     from pygame                 import Surface  as Superficie , KEYDOWN as TECLA_SEGURADA , KEYUP as TECLA_APERTADA , K_LEFT as ESQUERDA , K_RIGHT as DIREITA , K_RETURN as ENTER
-
-    from micro_cena import Micro_Cena
 
     # pygame setup
     pygame.init()
