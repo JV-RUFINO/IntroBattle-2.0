@@ -6,7 +6,7 @@ parente , raiz = arquivo.parent, arquivo.parents[1]
 caminho.append(str(raiz))
 
 # ESSENCIAIS
-from codigo_compartilhado    import Estado , Perso
+from codigo_compartilhado    import Estado 
 
 # CÓDIGO COPIADO
 from codigo_compartilhado    import Linkzin
@@ -15,11 +15,11 @@ from codigo_compartilhado    import Linkzin
 from criar_personagens       import Personagem
 
 # PYGAME
-from pygame                  import Surface  as Superficie 
+from pygame                  import Surface     as Superficie 
 from pygame.event            import Event
-from pygame                  import K_UP     as CIMA , K_DOWN as BAIXO
-from pygame.transform        import scale    as imagem_escala
-from pygame.image            import load     as carregar_imagem
+from pygame                  import K_UP        as CIMA , K_DOWN as BAIXO
+from pygame.transform        import scale       as imagem_escala
+from pygame.image            import load        as carregar_imagem
 
 # IMPORTAÇÕES GERAIS
 
@@ -290,8 +290,6 @@ if __name__ == "__main__":
     'from criar_fase import Micro_Cena'
     from pygame import QUIT as SAIR_X , Clock
     import pygame
-    '''from perso_box import Paladino,Ladino,Maga,Suporte,Caçadora
-    from perso_box import Esqueleto , Lady_Medusa'''
 
     from codigo_compartilhado import Imagem_Opcoes as IOp
 
@@ -300,17 +298,9 @@ if __name__ == "__main__":
             info_extra : ... = None,
                 index = None,
                     eventos:list = None):
-        '''for event in eventos:
-            if event.type == SAIR_X: # pygame.QUIT
-                return False'''
 
         BP : Printar_Seleção_Perso    = info_extra[0]
         aliados                       = info_extra[1]
-        'inimigos                    = info_extra[1][1]'
-        
-        '''BP(screen,
-            aliados,
-            *inimigos)'''
 
         BP(screen,   # screen -> Surface 
             aliados, # aliados -> dict
@@ -328,20 +318,10 @@ if __name__ == "__main__":
 
     imagem = IOp(carregar_imagem('banco_dados/Cenarios/cena_battle.png'))
 
-    'A = Micro_Cena( teste , imagem , 0 )'
 
     BP = Printar_Combatentes( )
-    'personagens = ((Paladino(),Ladino(),Maga()),(Lady_Medusa(),))'
 
     BP.alterar_escolha()
-
-    '''aliados_estrutura =  {
-                Perso.Paladino: Paladino()  ,
-                Perso.Ladino  : Ladino()    ,
-                Perso.Caçadora: Caçadora()  ,
-                Perso.Maga    : Maga()      ,
-                Perso.Suporte : Suporte()
-                }'''
 
     # Example file showing a basic pygame "game loop"
     running = True
@@ -364,10 +344,6 @@ if __name__ == "__main__":
         screen.fill("purple")
 
         # RENDER YOUR GAME HERE
-        'A( screen , info_extra= (BP_normal, aliados_estrutura))'
-
-        'BP.print_singular( screen , aliados_estrutura[Perso.Caçadora] , 0 , 0 )'
-        'BP( screen , (Caçadora(),Paladino(),Ladino()) , (Lady_Medusa(), Esqueleto(), Esqueleto()) )'
 
         # flip() the display to put your work on screen
         pygame.display.flip()
@@ -376,11 +352,3 @@ if __name__ == "__main__":
 
     pygame.quit()
           
-
-    '''teste(screen, [BP_normal,aliados_estrutura])
-
-
-    # CÓDIGO PARA TESTAR
-
-
-    pygame.quit()'''

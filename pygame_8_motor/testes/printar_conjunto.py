@@ -6,34 +6,16 @@ parente , raiz = arquivo.parent, arquivo.parents[1]
 caminho.append(str(raiz))
 
 # ESSENCIAIS
-from codigo_compartilhado    import Estado , Perso
-
-# CÓDIGO COPIADO
-from codigo_compartilhado    import Linkzin
+from codigo_compartilhado    import Estado 
 
 # PERSONAGENS
 from criar_personagens       import Personagem
 
 # PYGAME
-from pygame                  import Surface  as Superficie 
-from pygame.event            import Event
-from pygame                  import K_UP     as CIMA , K_DOWN as BAIXO
-from pygame.transform        import scale    as imagem_escala
-from pygame.image            import load     as carregar_imagem
+from pygame                  import Surface             as Superficie 
 
 # IMPORTAÇÕES GERAIS
-
-
-from printar    import Printar_Singular
-
-
-'=== CÓGIGO REAL ==='
-
-
-# IMPORTAÇÕES GERAIS
-
-from dataclasses import dataclass
-from abc         import ABC
+from printar                 import Printar_Singular
 
 
 '=== CÓGIGO REAL ==='
@@ -118,6 +100,8 @@ if __name__ == "__main__":
     from pygame import QUIT as SAIR_X , Clock
     import pygame
     from codigo_compartilhado import Imagem_Opcoes as IOp
+    from pygame                  import K_UP        as CIMA , K_DOWN as BAIXO
+    from pygame.image            import load        as carregar_imagem
 
     pygame.init()
 
@@ -129,7 +113,7 @@ if __name__ == "__main__":
     imagem = IOp(carregar_imagem('banco_dados/Cenarios/cena_battle.png'))
 
 
-    BP = Printar_Conjunto( Printar_Conjunto(None , None , [[BAIXO, 1],[CIMA,2]]) )
+    BP = Printar_Conjunto( Printar_Singular(None , None , [[BAIXO, 1],[CIMA,2]]), Printar_Singular(None , None , [[CIMA, 1],[BAIXO,2]]) )
 
     # Example file showing a basic pygame "game loop"
     running = True

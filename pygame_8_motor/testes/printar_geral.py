@@ -6,35 +6,18 @@ parente , raiz = arquivo.parent, arquivo.parents[1]
 caminho.append(str(raiz))
 
 # ESSENCIAIS
-from codigo_compartilhado    import Estado , Perso
-
-# CÓDIGO COPIADO
-from codigo_compartilhado    import Linkzin
+from codigo_compartilhado   import Estado 
 
 # PERSONAGENS
-from criar_personagens       import Personagem
+from criar_personagens      import Personagem
 
 # PYGAME
-from pygame                  import Surface  as Superficie 
-from pygame.event            import Event
-from pygame                  import K_UP     as CIMA , K_DOWN as BAIXO
-from pygame.transform        import scale    as imagem_escala
-from pygame.image            import load     as carregar_imagem
+from pygame                 import Surface              as Superficie 
 
 # IMPORTAÇÕES GERAIS
 
-
-from printar    import Printar_Singular
-from printar_conjunto import Printar_Conjunto
-
-
-'=== CÓGIGO REAL ==='
-
-
-# IMPORTAÇÕES GERAIS
-
-from dataclasses import dataclass
-from abc         import ABC
+from printar                import Printar_Singular
+from printar_conjunto       import Printar_Conjunto
 
 
 '=== CÓGIGO REAL ==='
@@ -60,6 +43,7 @@ class Printar_Geral:
         _.conjunto_atual.selecionado = original
 
         return lista
+    
     @property
     def conjunto_atual( _ ) -> Printar_Conjunto:
         return _.macro_estoque[_.index]
@@ -102,14 +86,19 @@ class Printar_Geral:
 
         _.index = original
 
+    def __call__( _ , screen : Superficie ):
+        _.printar_todos( screen )
+
 
 '=== TESTES ==='
 
 
 if __name__ == "__main__":
-    from pygame import QUIT as SAIR_X , Clock
     import pygame
-    from codigo_compartilhado import Imagem_Opcoes as IOp
+    from pygame                 import QUIT as SAIR_X , Clock
+    from codigo_compartilhado   import Imagem_Opcoes as IOp
+    from pygame.image           import load                 as carregar_imagem
+    from pygame                 import K_UP                 as CIMA , K_DOWN as BAIXO
 
     pygame.init()
 
@@ -140,7 +129,7 @@ if __name__ == "__main__":
         screen.fill("purple")
 
 
-        print(BP)
+        print(BP.singulares)
 
         # RENDER YOUR GAME HERE
 
