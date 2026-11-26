@@ -77,6 +77,9 @@ class Adicionar_Fase(Criar_Fase):
     def __call__( _ , funcao ) -> Ambiente_Interativo:
         _.fonte + _.criar_MC( funcao , len( _.fonte.fases ) )
 
+        _.fonte.definicoes_extras[0] = 0
+        _.fonte.definicoes_extras[1] = len(_.fonte.auxiliares) if len(_.fonte.auxiliares) > 1 else 0
+
         return _.fonte
 
 class Fundir_Fases:
@@ -89,10 +92,12 @@ class Fundir_Fases:
         return MC( funcao , None , len( _.fonte.fases ) , ev_chave = None , ev_tipo = None )
 
     def __call__( _ , funcao ) -> Ambiente_Interativo:
-        novo = _.fonte.fases[-1] + _.criar_MC( funcao )
+        novo = _.fonte.ultimo_adcionado + _.criar_MC( funcao )
 
-        _.fonte.remover( _.fonte.fases[-1] )
-        _.fonte.adcionar( novo )
+        aux = True if _.fonte.definicoes_extras[0] == 1 else False
+
+        _.fonte.remover( _.fonte.ultimo_adcionado   , auxiliar = aux )
+        _.fonte.adcionar( novo                      , auxiliar = aux )
 
         return _.fonte
     
@@ -110,6 +115,9 @@ class Adicionar_Auxiliar:
     def __call__( _ , funcao : function ) -> Ambiente_Interativo:
         _.fonte.auxiliares.adc_elo( _.criar_MC( funcao ) )
 
+        _.fonte.definicoes_extras[0] = 1
+        _.fonte.definicoes_extras[1] = len(_.fonte.auxiliares) if len(_.fonte.auxiliares) > 1 else 0
+
         return _.fonte
 
 
@@ -123,6 +131,8 @@ class Ambiente_Interativo(RR):
         _.relogio     : Relogio = Relogio()
         _.centralizar : bool    = centralizar
 
+        _.definicoes_extras     = [ 0 , 0 ] 
+
     @staticmethod
     def caminho_comum():
         return Linkzin( getcwd() , 'banco_dados' , 'Cenarios' )
@@ -134,6 +144,12 @@ class Ambiente_Interativo(RR):
     @index.setter
     def index( _ , novo ):
         _.posicionar( novo )
+
+    @property
+    def ultimo_adcionado( _ ):
+        abc = [ _.fases , _.auxiliares ]
+
+        return abc[_.definicoes_extras[0]][_.definicoes_extras[1]]
 
     def Adcional( _ ):
         def Decorator( funcao_extra : function ):
@@ -147,7 +163,7 @@ class Ambiente_Interativo(RR):
 
         return Decorator
 
-    def Fase_Adicional( _ , *background: str , ev_chave = None , ev_tipo = None, caminho_comum = True , tipo = ".png" ):
+    def Nova_Fase( _ , *background: str , ev_chave = None , ev_tipo = None, caminho_comum = True , tipo = ".png" ):
         def Second_Decorator( funcao_extra : function ):
             @Adicionar_Fase( *background , fonte= _ , ev_chave= ev_chave , ev_tipo= ev_tipo , caminho_comum= caminho_comum , tipo= tipo )
             def Third_Last( *args , **kwargs ) -> bool:
@@ -255,6 +271,8 @@ if __name__ == '__main__':
 
         'print(eventos)'
 
+        'print(parente.ultimo_adcionado)'
+
         return True
 
     @fase.Adcional( )
@@ -275,7 +293,7 @@ if __name__ == '__main__':
 
         return True
 
-    @fase.Fase_Adicional( "cena_battle" , ev_chave= ENTER , ev_tipo= TECLA_APERTADA )
+    @fase.Nova_Fase( "cena_battle" , ev_chave= ENTER , ev_tipo= TECLA_APERTADA )
     def fase_2(
         screen :Superficie, 
             info_extra : ...        = None,
@@ -309,20 +327,16 @@ if __name__ == '__main__':
 
         print(3333333333)
 
-    imagem = carregar_imagem('banco_dados/Cenarios/cena_battle.png')
-    
-    '''A = MC( fase   , imagem , 0 )
-    B = MC( fase_2 , imagem , 1 , ENTER )
+    @fase.Adcional( )
+    def adcional(
+        screen :Superficie, 
+            info_extra : ...        = None,
+                parente : Ambiente_Interativo       = None,
+                    eventos:list    = None):
 
-    C = RC( [A , B] )'''
-
-    'D = Rodar_Cenas( C , 60 , True )'
+        print(eventos)
 
     #  GAME LOOP
-
-    'evento = capturar_evento()'
-
-    'print(evento)'
 
     fase( screen )
     

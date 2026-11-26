@@ -21,7 +21,7 @@ except ModuleNotFoundError:
 
 # PYGAME
 import pygame
-from pygame                     import Surface              as Superficie , KEYDOWN as TECLA_SEGURADA , K_RETURN as ENTER
+from pygame                     import Surface              as Superficie
 
 
 ' === CÓDIGO REAL === '

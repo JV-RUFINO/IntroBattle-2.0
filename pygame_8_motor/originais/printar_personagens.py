@@ -131,7 +131,6 @@ class Printar_Combatentes(Printar):
     def resetar( _ ):
         super().resetar( )
                                     
-
     def print_singular( _ , screen:Superficie , alvo: Personagem, numero : int, posicao: int):
         super().print_singular( screen , alvo , numero, posicao)
 

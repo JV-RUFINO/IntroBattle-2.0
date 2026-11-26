@@ -120,7 +120,7 @@ class Rodar_Cenas(RC): # RR = Auxilia Na execução das Fases
 
         aux : MC = _.auxiliares[pos]
 
-        if type(aux) == MC:
+        if type(aux) == MC or type(aux) == CF:
             aux.rodar_elo( receber_screen , info_extra , _ , novo_evento ) # True e False são irrelevantes
         
         return True
