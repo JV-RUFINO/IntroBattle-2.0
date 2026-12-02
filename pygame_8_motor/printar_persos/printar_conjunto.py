@@ -15,7 +15,10 @@ from criar_personagens       import Personagem
 from pygame                  import Surface             as Superficie 
 
 # IMPORTAÇÕES GERAIS
-from printar_singular        import Printar_Singular
+try:
+    from printar_singular        import Printar_Singular
+except ModuleNotFoundError:
+    from .printar_singular      import Printar_Singular
 
 
 '=== CÓGIGO REAL ==='
@@ -42,13 +45,13 @@ class Printar_Conjunto:
     def selecionado( _ , novo ):
         if type( novo ) == int:
             if novo < 0:
-                _.__selecionado = _.quantidade_conjunto - 1
+                novo = _.quantidade_conjunto - 1
             if novo >= _.quantidade_conjunto:
-                _.__selecionado = 0
+                novo = 0
         else:
             novo = [ type(n) for n in _.estoque ].index( ( type(novo) ) )
 
-            _.__selecionado = novo
+        _.__selecionado = novo
 
     def conteudo_selecionado( _ ) -> Printar_Singular:
         return _.estoque[_.selecionado]
@@ -69,7 +72,7 @@ class Printar_Conjunto:
 
     @property
     def todos_estados( _ ) -> list[Estado]:
-        return [ Estado.Selecionada if numero == _.selecionado else Estado.Escolhivel for numero in range( _.quantidade_conjunto ) ]
+        return [ singular.personagem.estado_atual for singular in _.estoque]
 
     def retornar_gravados( _ , evento : int ) -> list[int]:
         return [ singular.retornar_gravado( evento ) for singular in _.estoque ]
@@ -83,11 +86,14 @@ class Printar_Conjunto:
     def printar_conjunto( _ , screen : Superficie ):
         original = _.selecionado
         for numero in range( _.quantidade_conjunto ):
-            _.printar_singular( screen )
-
             _.selecionado = numero
 
+            _.printar_singular( screen )
+
         _.selecionado = original
+
+    def __len__( _ ):
+        return _.quantidade_conjunto
 
     def __repr__( _ ) -> str:
         return f'{type(_).__name__}( estoque = {_.estoque} )'

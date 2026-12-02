@@ -179,7 +179,7 @@ class Perso_geral(Personagem):
         ...
 
     def magia( _ , alvo: Personagem):
-        return None
+        return super().magia( alvo )
 
     def mostrar_animacao(_, screen: Superficie, escala: tuple = None):
         return super().mostrar_animacao(screen, escala)
@@ -194,9 +194,10 @@ class Perso_geral(Personagem):
 
         bbb = [(Condicao.Nerfado , Condicao.Buffado),
                     (" Nerfados & " , " Buffados")]
+
         for aaa in range(0,len(bbb)):
             if bbb[0][aaa] in [_.STATUS[status].condicao for status in _.STATUS]:
-                reportar_status += _.__textinho_adcional(bbb[0][aaa])
+                reportar_status += _.textinho_adcional(bbb[0][aaa])
             else:
                 reportar_status += "0"
 

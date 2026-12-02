@@ -43,15 +43,9 @@ class Printar_Singular:
         return False
 
     def print_singular( _ , screen : Superficie ):
-        if _.personagem.vida == 0:
-            _.personagem.estado_atual = Estado.Down
-
         # PRINTANDO O ALVO
         _.personagem.mostrar_animacao( screen , _.escala )
         # PRINTANDO O ALVO
-
-        if _.personagem.vida > 0:
-            _.personagem.estado_atual = Estado.Idle
 
     def __call__( _ , screen : Superficie ):
         _.print_singular( screen )

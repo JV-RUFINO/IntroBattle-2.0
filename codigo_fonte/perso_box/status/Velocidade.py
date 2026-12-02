@@ -6,21 +6,21 @@ parente , raiz = arquivo.parent, arquivo.parents[1]
 caminho.append(str(raiz))
 
 # ESSENCIAIS
-from box_exterior            import Stat
-from box_exterior            import Linkzin
+from box_exterior       import Stat
 
 # ABSTRATOS
-from box_exterior            import Status
+try:
+    from stat_dlc       import Stat_DLC
+except ModuleNotFoundError:
+    from .stat_dlc      import Stat_DLC
 
 
 '=== CÓDIGO REAL ==='
 
 
-class Velocidade(Status):
+class Velocidade(Stat_DLC):
     def __init__( _ , numero: int ):
-        super().__init__( numero )
-
-        _.caminho = Linkzin( _.caminho , 'VELOCIDADE' )
+        super().__init__( numero , 'VELOCIDADE' )
         
     @staticmethod
     def TIPO() -> Stat:

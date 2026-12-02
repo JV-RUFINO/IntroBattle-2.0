@@ -5,92 +5,81 @@ arquivo = Caminhozão(__file__).resolve()
 parente , raiz = arquivo.parent, arquivo.parents[1]
 caminho.append(str(raiz))
 
-# ESSENCIAIS
-from codigo_compartilhado   import Estado 
+# PRINTAR
+try:
+    from printar_macro    import Printar_Singular , Printar_Conjunto , Printar_Macro
+except ModuleNotFoundError:
+    from .printar_macro    import Printar_Singular , Printar_Conjunto , Printar_Macro
 
 # PERSONAGENS
-from criar_personagens      import Personagem
+from criar_personagens    import Personagem
 
-# PYGAME
-from pygame                 import Surface              as Superficie 
-
-# IMPORTAÇÕES GERAIS
-
-from printar_singular       import Printar_Singular
-from printar_conjunto       import Printar_Conjunto
+# GERAL
+from codigo_compartilhado import Estado
 
 
 '=== CÓGIGO REAL ==='
 
 
-class Printar_Geral:
-    def __init__( _ , *conjuntos : Printar_Conjunto ):
-        try:
-            _.macro_estoque = tuple(*conjuntos) #  
-        except TypeError:
-            _.macro_estoque = tuple(conjuntos)  # 
+class Printar_Geral(Printar_Macro):
+    def __init__( _ , *conjunto_persos: tuple[ tuple[Personagem] , tuple[Personagem] ] , 
+                            tamanhos : tuple[tuple[int,int]] , posicoes : tuple[tuple[int,int]] ,
+                                    evs_gravados : list[list[ int , int ] , list[ int , int ]]):
+        
+        r = _.retornar_conjuntos( conjunto_persos , tamanhos , evs_gravados )
+        
+        super().__init__( r )
 
-        _.index = 0
+        _.definir_posicoes( posicoes )
+                
+        _.fase_escolha = False
 
-    def retornar_geral( _ , info ) -> list:
-        original = _.conjunto_atual.selecionado
-        lista    = []
-        for n in range(_.conjunto_atual.quantidade_conjunto):
-            _.conjunto_atual.selecionado = n
+    def retornar_conjuntos( _ , conjunto_persos: tuple[ tuple[Personagem] , tuple[Personagem] ] ,
+                                    tamanhos : tuple[tuple[int,int]] ,
+                                            evs_gravados : list[list[ int , int ] , list[ int , int ]]):
+        resultado = []
+        for index_conjunto in range(len(conjunto_persos)):
+            tam , evs = tamanhos[index_conjunto] , evs_gravados[index_conjunto]
 
-            lista.append( info() )
+            resultado.append( 
+                    Printar_Conjunto( [ Printar_Singular( index_single , tam , evs )
+                                    for index_single in conjunto_persos[index_conjunto] ] ))
 
-        _.conjunto_atual.selecionado = original
+        return tuple(resultado)
 
-        return lista
-    
-    @property
-    def conjunto_atual( _ ) -> Printar_Conjunto:
-        return _.macro_estoque[_.index]
-
-    @property
-    def singular_atual( _ ) -> Printar_Singular:
-        return _.conjunto_atual.conteudo_selecionado()
-
-    @property
-    def singulares( _ ) -> list[Printar_Singular]:
-        return _.retornar_geral( _.conjunto_atual.conteudo_selecionado )
-
-    @property
-    def persos( _ ) -> list[Personagem]:
-        return _.retornar_geral( _.conjunto_atual.perso_selecionado )
-
-    @property
-    def evs( _ ) -> list[ list[ int , int ] ]:
-        return _.retornar_geral( _.conjunto_atual.evs_selecionados )
-    
-    @property
-    def estados( _ ) -> list[Estado]:
-        return _.conjunto_atual.todos_estados
-
-    def retornar_evs( _ , evento : int ):
-        return [ conjunto.retornar_gravados( evento ) for conjunto in _.macro_estoque ]
-
-    def printar_solo( _ , screen : Superficie ):
-        _.conjunto_atual.printar_singular( screen )
-
-    def printar( _ , screen : Superficie ):
-        _.conjunto_atual.printar_conjunto( screen )
-
-    def printar_todos( _ , screen : Superficie ):
-        original = _.index
+    def definir_posicoes( _ , posicoes : tuple[tuple[int,int]] ):
+        selecionado = 0
         for numero in range( len(_.macro_estoque) ):
             _.index = numero
+            for sin in _.singulares:
+                sin : Printar_Singular
 
-            _.printar( screen )
+                sin.posicao = posicoes[_.index][selecionado]
 
-        _.index = original
+                selecionado += 1
 
-    def __call__( _ , screen : Superficie ):
-        _.printar_todos( screen )
+            selecionado = 0 
 
+        _.index = 0
+    
+    def mudar_selecionado( _ , evento : int ):
+        resultado   = _.retornar_evs( evento )[_.index][_.posicao_generica]
 
-'=== TESTES ==='
+        if type( resultado ) != False:
+            _.posicao_generica -= resultado
+            
+            if _.posicao_generica >= len(_.conjunto_atual):
+                _.posicao_generica = 0
+            elif _.posicao_generica < 0:
+                _.posicao_generica = len(_.conjunto_atual) - 1  
+
+        return resultado
+
+    def alterar_estados( _ , conjunto_estados : list[Estado] ):
+        for numero in range(len(_.persos)):
+            _.persos[numero].estado_atual = conjunto_estados[numero]
+
+        return conjunto_estados
 
 
 if __name__ == "__main__":
@@ -110,7 +99,7 @@ if __name__ == "__main__":
     imagem = IOp(carregar_imagem('banco_dados/Cenarios/cena_battle.png'))
 
 
-    BP = Printar_Geral( Printar_Conjunto( Printar_Singular( None , None , [[BAIXO, 1],[CIMA,2]] ) ) )
+    'BP = Printar_Geral( Printar_Conjunto( Printar_Singular( None , None , [[BAIXO, 1],[CIMA,2]] ) ) )'
 
     # Example file showing a basic pygame "game loop"
     running = True
@@ -129,7 +118,7 @@ if __name__ == "__main__":
         screen.fill("purple")
 
 
-        print(BP.singulares)
+        'print(BP.singulares)'
 
         # RENDER YOUR GAME HERE
 

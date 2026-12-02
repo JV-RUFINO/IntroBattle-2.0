@@ -78,7 +78,7 @@ class Adicionar_Fase(Criar_Fase):
         _.fonte + _.criar_MC( funcao , len( _.fonte.fases ) )
 
         _.fonte.definicoes_extras[0] = 0
-        _.fonte.definicoes_extras[1] = len(_.fonte.auxiliares) if len(_.fonte.auxiliares) > 1 else 0
+        _.fonte.definicoes_extras[1] = len(_.fonte.fases) -1 if len(_.fonte.fases) > 1 else 0
 
         return _.fonte
 
@@ -269,9 +269,9 @@ if __name__ == '__main__':
                 parente : Ambiente_Interativo       = None,
                     eventos:list    = None):
 
-        'print(eventos)'
+        'print(1)'
 
-        'print(parente.ultimo_adcionado)'
+        'parente.index = 1'
 
         return True
 
@@ -282,26 +282,26 @@ if __name__ == '__main__':
                 parente : Ambiente_Interativo       = None,
                     eventos:list    = None):
 
-        'print(eventos)'
-        for evento in eventos:
+        'print(2)'
+        '''for evento in eventos:
             if evento.type == TECLA_SEGURADA:
                 if evento.key == ENTER:
                     
                     parente.index =  1 
 
-                    print(":()")
+                    print(":()")'''
 
         return True
 
-    @fase.Nova_Fase( "cena_battle" , ev_chave= ENTER , ev_tipo= TECLA_APERTADA )
-    def fase_2(
+    @fase.Adcional()
+    def adcional_2(
         screen :Superficie, 
             info_extra : ...        = None,
                 parente : Ambiente_Interativo        = None,
                     eventos:Evento    = None):
 
 
-        print(eventos)
+        'print(3)'
         '''print(eventos)
         for evento in eventos:
             if evento.type == TECLA_SEGURADA:
@@ -318,6 +318,57 @@ if __name__ == '__main__':
 
         return True
 
+    @fase.Nova_Fase( "cena_battle" , ev_chave= ENTER , ev_tipo= TECLA_APERTADA )
+    def fase_2(
+        screen :Superficie, 
+            info_extra : ...        = None,
+                parente : Ambiente_Interativo        = None,
+                    eventos:Evento    = None):
+
+
+        "print('pinga')"
+        '''print(eventos)
+        for evento in eventos:
+            if evento.type == TECLA_SEGURADA:
+                if evento.key == ENTER:
+                    print('Entrou na fase original')
+                    return False
+
+        print('222222222222')'''
+
+        '''if len(eventos) > 0:
+            return False'''
+
+        'print(eventos)'
+
+        return True
+
+    @fase.Adcional()
+    def fase_2_2(
+        screen :Superficie, 
+            info_extra : ...        = None,
+                parente : Ambiente_Interativo        = None,
+                    eventos:Evento    = None):
+
+
+        "print('eventos')"
+        '''print(eventos)
+        for evento in eventos:
+            if evento.type == TECLA_SEGURADA:
+                if evento.key == ENTER:
+                    print('Entrou na fase original')
+                    return False
+
+        print('222222222222')'''
+
+        '''if len(eventos) > 0:
+            return False'''
+
+        'print(eventos)'
+
+        return True
+    
+    """
     @fase.Fase_Auxiliar( ENTER )
     def fase_3(
         screen :Superficie, 
@@ -336,7 +387,7 @@ if __name__ == '__main__':
 
         print(eventos)
 
-    #  GAME LOOP
+    #  GAME LOOP"""
 
     fase( screen )
     

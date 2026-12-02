@@ -8,8 +8,8 @@ caminho.append(str(raiz))
 try:
     from anim_batalha           import Animacao , Anim_AtkBasico , Anim_Magia
     from criar_batalha          import Criar_Batalha
-    from printar_personagens    import Printar , Printar_Combatentes , Printar_Chefao , Printar_Seleção_Perso
+    from mostrar_persos         import Mostrar_Combatentes , Mostrar_Selecao
 except ModuleNotFoundError:
-    from .anim_batalha           import Animacao , Anim_AtkBasico , Anim_Magia
-    from .criar_batalha          import Criar_Batalha
-    from .printar_personagens    import Printar , Printar_Combatentes , Printar_Chefao , Printar_Seleção_Perso
+    from .anim_batalha          import Animacao , Anim_AtkBasico , Anim_Magia
+    from .criar_batalha         import Criar_Batalha
+    from .mostrar_persos        import Mostrar_Combatentes , Mostrar_Selecao

@@ -13,10 +13,10 @@ try:
 
     # CELEBRO -- CRIADORES
     from criadores_batalha      import Criar_Batalha
-    from criadores_batalha      import Printar_Seleção_Perso as PSP
-    from criadores_batalha      import Printar_Combatentes
-    from criadores_batalha      import Printar_Chefao
-    from criadores_batalha      import Printar
+    from criadores_batalha      import Mostrar_Selecao as PSP 
+    from criadores_batalha      import Mostrar_Combatentes
+    'from criadores_batalha      import Printar_Chefao'
+    'from criadores_batalha      import PG as Printar_Batalha'
 
     # PERSONAGENS
     from perso_box              import Paladino,Ladino,Suporte,Caçadora,Maga
@@ -24,7 +24,7 @@ try:
 
     # FASES BATTLE
     from fases_battle           import Menu_Inicial , Criar_Menu_inicial
-    from fases_battle           import Selecionar_Personagens 
+    from fases_battle           import Selecionar_Personagens , criar_persos
     from fases_battle           import Enfrentar_Inimigos , criar_chefona , criar_esqueletos , criar_lacaios , Menu_Batalha
     from fases_battle           import Conclusao
 except ModuleNotFoundError:
@@ -34,11 +34,11 @@ except ModuleNotFoundError:
     from .motor_exterior        import  Personagem
 
     # CELEBRO -- CRIADORES
+    
     from .criadores_batalha     import Criar_Batalha
-    from .criadores_batalha     import Printar_Seleção_Perso as PSP
-    from .criadores_batalha     import Printar_Combatentes
-    from .criadores_batalha     import Printar_Chefao
-    from .criadores_batalha     import Printar
+    from .criadores_batalha     import Mostrar_Selecao as PSP
+    from .criadores_batalha     import Mostrar_Combatentes
+    'from .criadores_batalha     import Printar'
 
     # PERSONAGENS
     from .perso_box             import Paladino,Ladino,Suporte,Caçadora,Maga
@@ -46,7 +46,7 @@ except ModuleNotFoundError:
 
     # FASES BATTLE
     from .fases_battle          import Menu_Inicial , Criar_Menu_inicial
-    from .fases_battle          import Selecionar_Personagens 
+    from .fases_battle          import Selecionar_Personagens , criar_persos
     from .fases_battle          import Enfrentar_Inimigos , criar_chefona , criar_esqueletos , criar_lacaios , Menu_Batalha
     from .fases_battle          import Conclusao
 
@@ -93,7 +93,7 @@ class Fluxo_Jogo:
 
     @property
     def inimigos_escolhidos( _ ):
-        return _.batalha.aliados
+        return _.batalha.inimigos
 
     @inimigos_escolhidos.setter
     def inimigos_escolhidos( _ , novos_inimigos ):
@@ -104,15 +104,17 @@ class Fluxo_Jogo:
     def X_ou_nao( _ , evento : list[Event] ):
         return all([ a.type != SAIR_X for a in evento ])
 
-    def criar_batalha( _ , modo_printar : Printar , primeiro_perso : Personagem ):
+    def criar_batalha( _ , modo_printar : Mostrar_Combatentes , primeiro_perso : Personagem ):
         _.MB.base    = primeiro_perso.cor_assinatura()
-        escolher     = modo_printar()
+        escolher     = modo_printar( _.aliados_escolhidos , _.inimigos_escolhidos , _.batalha.boss )
 
         return escolher
 
     def Molde_Fluxos( fase ):
-        def decorator( _ ) -> bool:
-            resultado : Event = fase( _ )
+        def decorator( *args , **kwargs ) -> bool:
+            _ : Fluxo_Jogo = args[0]
+
+            resultado : Event = fase( *args , **kwargs )
 
             continuar_rodando = _.X_ou_nao( resultado ) # True / False
 
@@ -124,12 +126,14 @@ class Fluxo_Jogo:
 
     def Molde_Fluxo_Battle( inimigos ):
         def segundo_decorador( fase ):
-            def decorator( _ ) -> bool:
+            def decorator( *args , **kwargs ) -> bool:
+                _ : Fluxo_Jogo = args[0]
+
                 _.macro_ambiente.reativar_amb_solo( 2 )
 
                 _.inimigos_escolhidos = inimigos()
 
-                resultado : Event = fase( _ )
+                resultado : Event = fase( *args , **kwargs )
 
                 _.lista_acoes_aliadas[0].clear() # só para garantir
                 _.lista_acoes_aliadas[1].clear() # só para garantir
@@ -156,30 +160,28 @@ class Fluxo_Jogo:
         opcoes  = Seleção_Horizontal(
                     *q , 
                         base= _.cor_placeholder() , 
-                                dimensao_geral = Retangulo( *PSP.posicao()[1][0] , *PSP.tamanho_estrutura() ) , 
+                                dimensao_geral = Retangulo( *PSP.posicao()[1][0] , *PSP.tamanho_estrutura()[0] ) , 
                                         espaçamento = 50 ,
                                             cor_texto = Cor(60,60,60))
-        psp     = PSP()
-        aliados_escolhidos = []
+        psp     = PSP( criar_persos() )
 
         fase : Event = _.macro_ambiente( [ 
                 opcoes  ,
-                psp , 
-                aliados_escolhidos ]
+                psp ,  ]
             , index = 1 )
 
-        _.aliados_escolhidos = tuple(aliados_escolhidos)
+        _.aliados_escolhidos = tuple(psp.armazenamento)
 
         return fase
 
     @Molde_Fluxos
     @Molde_Fluxo_Battle( inimigos= criar_esqueletos )
     def inimigos_easy( _ ) -> bool:
-        escolher = _.criar_batalha( Printar_Combatentes , _.batalha.aliados[0] )
+        escolher = _.criar_batalha( Mostrar_Combatentes , _.batalha.aliados[0] )
         
         fase : Event = _.macro_ambiente( ( 
                     _.batalha                   ,
-                    _.MB                      ,
+                    _.MB                        ,
                     _.lista_acoes_aliadas[0]    , 
                     escolher )
                 , index= 2)
@@ -189,7 +191,7 @@ class Fluxo_Jogo:
     @Molde_Fluxos
     @Molde_Fluxo_Battle( inimigos = criar_lacaios )
     def inimigos_medio( _ ) -> bool:
-        escolher = _.criar_batalha( Printar_Combatentes , _.batalha.aliados[0] )
+        escolher = _.criar_batalha( Mostrar_Combatentes , _.batalha.aliados[0] )
                 
         fase : Event = _.macro_ambiente( ( 
                     _.batalha                   ,
@@ -203,11 +205,11 @@ class Fluxo_Jogo:
     @Molde_Fluxos
     @Molde_Fluxo_Battle( inimigos = criar_chefona )
     def chefao_hard( _ ) -> bool:
-        escolher = _.criar_batalha( Printar_Chefao , _.batalha.aliados[0] )
+        escolher = _.criar_batalha( Mostrar_Combatentes , _.batalha.aliados[0] )
                 
         fase : Event = _.macro_ambiente( ( 
                     _.batalha                   ,
-                    _.MB                      ,
+                    _.MB                        ,
                     _.lista_acoes_aliadas[0]    , 
                     escolher )
                 , index= 2)

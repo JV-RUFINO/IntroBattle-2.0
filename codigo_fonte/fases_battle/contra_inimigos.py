@@ -14,7 +14,7 @@ from motor_exterior         import Caixa_Texto
 from motor_exterior         import Criar_Fase , Ambiente_Interativo as AI
 from criadores_batalha      import Criar_Batalha
 from motor_exterior         import Seleção_Horizontal
-from criadores_batalha      import Printar_Chefao as BP_chefao , Printar
+from criadores_batalha      import Mostrar_Combatentes as MC 
 from criadores_batalha      import Anim_AtkBasico , Anim_Magia , Animacao
 
 # PERSONAGENS
@@ -128,17 +128,8 @@ def criar_lacaios(elites = (False, True, False)) -> tuple:
 def criar_chefona():
     return (Lady_Medusa(),)
 
-def printar_batalha( screen : Superficie , batalha : Criar_Batalha , escolha : Printar ):
-    if batalha.boss:
-        escolha(
-                screen,                 # <Surface(...x...x.. SW)>
-                batalha.aliados,        # (Ladino(),Maga(),Suporte()) :.Exemplo
-                *batalha.inimigos)      # (Lady_Medusa())
-    else:
-        escolha(
-                screen,                 # <Surface(...x...x.. SW)>
-                batalha.aliados,        # (Ladino(),Maga(),Suporte()) :.Exemplo
-                batalha.inimigos)      # ((Esqueleto(),Esqueleto(),Esqueleto()))
+def printar_batalha( screen : Superficie , escolha : MC ):
+    escolha( screen )
 
 def forcar_fechamento( batalha : Criar_Batalha , ev : list ):
     if any([resul.type == SAIR_X for resul in ev]):
@@ -148,6 +139,13 @@ def forcar_fechamento( batalha : Criar_Batalha , ev : list ):
         return True
     
     return False
+
+def criar_caixa_dialogo( individual : Aliado , escolha : MC ) -> Caixa_Texto:
+    CC = individual.dialogo_combate()
+
+    a = Falar( screen , ( CC , batalha , escolha ) )
+
+    return forcar_fechamento( batalha , a )
 
 @Criar_Fase( 'salão' )
 def Enfrentar_Inimigos(
@@ -160,73 +158,86 @@ def Enfrentar_Inimigos(
     batalha : Criar_Batalha     = info_extra[0] # Criar_Batalha(aliados=(...) , inimigos=(...), boss = False)
     opcoes  : Menu_Batalha      = info_extra[1] # Printar_Opções(cor_geral=(int,int,int),opcoes = (str,str,...), _Printar_Opções__CONTAGEM=0)
     armazen : list              = info_extra[2] # [(0, <Combate.Atacar: 1>, 0),(1, <Combate.Falar: 3>, None),(2, <Combate.Magia: 2>, 2)] :.Exemplo
-    escolha : BP_chefao         = info_extra[3] # BPN([False,0])
+    escolha : MC                = info_extra[3] # BPN([False,0])
 
     # PRINTAR OS PERSONAGENS NA TELA
     
-    printar_batalha( screen , batalha , escolha )
+    printar_batalha( screen , escolha )
 
     # PRINTAR OS PERSONAGENS NA TELA
 
     if batalha.vitoria == None:
+        escolha.index = 1
+
         if len(armazen) < 3: 
-            parente.index = 1
+            n = 1 if escolha.fase_escolha == False else 2
+
+            parente.index = n
         else:
             parente.index = 3
 
     return batalha.vitoria == None
 
-@Enfrentar_Inimigos.Fase_Adicional( 'salão' )
+@Enfrentar_Inimigos.Nova_Fase( 'salão' )
 def Escolha_Primaria(
     screen :Superficie, 
         info_extra : ...        = None,
             parente : AI        = None,
                 eventos:list    = None):
+    
     # INSIRA O CÓDIGO AQUI
 
     batalha : Criar_Batalha     = info_extra[0] # Criar_Batalha(aliados=(...) , inimigos=(...), boss = False)
     opcoes  : Menu_Batalha      = info_extra[1] # Printar_Opções(cor_geral=(int,int,int),opcoes = (str,str,...), _Printar_Opções__CONTAGEM=0)
     armazen : list              = info_extra[2] # [(0, <Combate.Atacar: 1>, 0),(1, <Combate.Falar: 3>, None),(2, <Combate.Magia: 2>, 2)] :.Exemplo
-    escolha : Printar           = info_extra[3] # BPN([False,0])
+    escolha : MC                = info_extra[3] # BPN([False,0])
+
+    # PRINTAR OS PERSONAGENS NA TELA
+    
+    printar_batalha( screen , escolha )
 
     # PRINTAR OS PERSONAGENS NA TELA
 
-    printar_batalha( screen , batalha , escolha )
-
-    # PRINTAR OS PERSONAGENS NA TELA
-
-    aliado_escolhido : Personagem = batalha.aliados[len(armazen)]
-    if aliado_escolhido.estado_atual != Estado.Down:
-        AtacarMagiaFalarPular : bool = escolha.alvos_idle # True ou False
-
-        if AtacarMagiaFalarPular:
-            # PRINTAR OPCOES NA TELA
-
-            teste_enter = opcoes( screen , eventos , aliado_escolhido )
-
-            # PRINTAR OPCOES NA TELA
-
-            if teste_enter != None:
-                if any([ opcoes.falar_ou_nao , opcoes.pular_ou_nao ]):
-                    opcao_escolhida  : Combate = opcoes.opcao_traduzida
-                    adição = ( opcao_escolhida , len(armazen) , escolha.index_selecionada ) # ( Combate , int , int )
-
-                    armazen.append( adição )
-
-                if opcoes.atacar_magia:
-                    escolha.alterar_escolha()
-        else:
-            parente.index = 2
-
-    else:
-        armazen.append(( Combate.Pular , len(armazen)  , escolha.index_selecionada )) # morto não age 
-
-    # INSIRA O CÓDIGO AQUI
+    q = len(armazen) if len(armazen) < len(batalha.aliados) else len(armazen) - 1
+    if batalha.aliados[q].estado_atual == Estado.Down:
+        armazen.append(( Combate.Pular , len(armazen)  , escolha.posicao_generica )) # morto não age 
 
     return len(armazen) < 3
 
+@Enfrentar_Inimigos.Adcional( )
+def Escolha_Primaria_2(
+    screen :Superficie, 
+        info_extra : ...        = None,
+            parente : AI        = None,
+                eventos:list    = None):
+    
+    # INSIRA O CÓDIGO AQUI
 
-@Enfrentar_Inimigos.Fase_Adicional( 'salão' , ev_tipo= TECLA_APERTADA )
+    batalha : Criar_Batalha     = info_extra[0] # Criar_Batalha(aliados=(...) , inimigos=(...), boss = False)
+    opcoes  : Menu_Batalha      = info_extra[1] # Printar_Opções(cor_geral=(int,int,int),opcoes = (str,str,...), _Printar_Opções__CONTAGEM=0)
+    armazen : list              = info_extra[2] # [(0, <Combate.Atacar: 1>, 0),(1, <Combate.Falar: 3>, None),(2, <Combate.Magia: 2>, 2)] :.Exemplo
+    escolha : MC                = info_extra[3] # BPN([False,0])
+
+    # PRINTAR OPCOES NA TELA
+
+    teste_enter = opcoes( screen , eventos , batalha.aliados[len(armazen)] )
+
+    # PRINTAR OPCOES NA TELA
+
+    if teste_enter != None:
+        if any([ opcoes.falar_ou_nao , opcoes.pular_ou_nao ]):
+            opcao_escolhida  : Combate = opcoes.opcao_traduzida
+            adição = ( opcao_escolhida , len(armazen) , escolha.posicao_generica ) # ( Combate , int , int )
+
+            armazen.append( adição )
+
+        escolha.fase_escolha = opcoes.atacar_magia # True / False
+
+    # INSIRA O CÓDIGO AQUI
+
+    return escolha.fase_escolha == False
+
+@Enfrentar_Inimigos.Nova_Fase( 'salão' , ev_tipo= TECLA_APERTADA )
 def Escolha_Secundaria(
     screen :Superficie, 
         info_extra : ...        = None,
@@ -237,28 +248,28 @@ def Escolha_Secundaria(
     batalha : Criar_Batalha     = info_extra[0] # Criar_Batalha(aliados=(...) , inimigos=(...), boss = False)
     opcoes  : Menu_Batalha      = info_extra[1] # Printar_Opções(cor_geral=(int,int,int),opcoes = (str,str,...), _Printar_Opções__CONTAGEM=0)
     armazen : list              = info_extra[2] # [(0, <Combate.Atacar: 1>, 0),(1, <Combate.Falar: 3>, None),(2, <Combate.Magia: 2>, 2)] :.Exemplo
-    escolha : Printar           = info_extra[3] # BPN([False,0])
+    escolha : MC                = info_extra[3] # BPN([False,0])
 
     # PRINTAR OS PERSONAGENS NA TELA
     
-    printar_batalha( screen , batalha , escolha )
+    printar_batalha( screen , escolha )
     
     # PRINTAR OS PERSONAGENS NA TELA
 
     for ev in eventos:
-        if ev.key == CIMA or ev.key == BAIXO:
-            escolha.mudar_selecionado( ev.key )
-        elif ev.key == ENTER:
+        escolha.mudar_selecionado( ev.key )
+
+        if ev.key == ENTER:
             opcao_escolhida  : Combate = opcoes.opcao_traduzida
-            adição = ( opcao_escolhida , len(armazen) , escolha.index_selecionada )
+            adição = ( opcao_escolhida , len(armazen) , escolha.posicao_generica )
 
             armazen.append( adição )
 
-            escolha.alterar_escolha( None )
+            escolha.fase_escolha = False
 
-            return False
+    return escolha.fase_escolha
 
-@Enfrentar_Inimigos.Fase_Adicional( 'cena_battle' )
+@Enfrentar_Inimigos.Nova_Fase( 'cena_battle' )
 def Battle(
         screen :Superficie, 
             info_extra : ...        = None,
@@ -268,61 +279,112 @@ def Battle(
     batalha : Criar_Batalha     = info_extra[0] # Criar_Batalha(aliados=(...) , inimigos=(...), boss = False)
     opcoes  : Menu_Batalha      = info_extra[1] # Printar_Opções(cor_geral=(int,int,int),opcoes = (str,str,...), _Printar_Opções__CONTAGEM=0)
     armazen : list              = info_extra[2] # [(0, <Combate.Atacar: 1>, 0),(1, <Combate.Falar: 3>, None),(2, <Combate.Magia: 2>, 2)] :.Exemplo
-    escolha : Printar           = info_extra[3] # BPN([False,0])
+    escolha : MC                = info_extra[3] # BPN([False,0])
 
     # RENOMEANDO AS VARIAVEIS
-    dec_ali : list = armazen                   # [(Combate.Atacar,0,1),(Combate.Falar,1,None),(Combate.Pular,1,None)]
-    dec_ini : list = batalha.decisao_inimiga   # [(Combate.Atacar,0,2),(Combate.Atacar,1,1),(Combate.Atacar,2,0)]
+    dec_ali : list = armazen                    # [(Combate.Atacar,0,1),(Combate.Falar,1,None),(Combate.Pular,1,None)]
     # RENOMEANDO AS VARIAVEIS
 
-    anim = []
-    for individual in batalha.fila: # [Personagem , Personagem , ...] -> EX: [Caçadora , Esqueleto , Paladino, ...]
+    for decisao_individual in dec_ali:          # [ Personagem , Personagem , ... ] -> EX: [Caçadora , Esqueleto , Paladino, ...]
+        if decisao_individual[0] == Combate.Falar:
+            k = criar_caixa_dialogo( batalha.aliados[decisao_individual[1]] , escolha )
+
+            if k:
+                return False
+
+            continue
+
+    return armazen != []     
+
+@Enfrentar_Inimigos.Adcional( )
+def Battle_2(
+        screen :Superficie, 
+            info_extra : ...        = None,
+                parente : AI        = None,
+                    eventos:list    = None):
+
+    batalha : Criar_Batalha     = info_extra[0] # Criar_Batalha(aliados=(...) , inimigos=(...), boss = False)
+    opcoes  : Menu_Batalha      = info_extra[1] # Printar_Opções(cor_geral=(int,int,int),opcoes = (str,str,...), _Printar_Opções__CONTAGEM=0)
+    armazen : list              = info_extra[2] # [(0, <Combate.Atacar: 1>, 0),(1, <Combate.Falar: 3>, None),(2, <Combate.Magia: 2>, 2)] :.Exemplo
+    escolha : MC                = info_extra[3] # BPN([False,0])
+
+    # RENOMEANDO AS VARIAVEIS
+    dec_ali : list = armazen                    # [(Combate.Atacar,0,1),(Combate.Falar,1,None),(Combate.Pular,1,None)]
+    dec_ini : list = batalha.decisao_inimiga    # [(Combate.Atacar,0,2),(Combate.Atacar,1,1),(Combate.Atacar,2,0)]
+    # RENOMEANDO AS VARIAVEIS
+
+    for individual in batalha.fila:             # [ Personagem , Personagem , ... ] -> EX: [Caçadora , Esqueleto , Paladino, ...]
         individual : Personagem
 
-        if individual.vida > 0:
-            # PROCESSANDO A AÇÃO
-            inverter           : bool = True if individual in batalha.inimigos else False
+        # PROCESSANDO A AÇÃO
 
-            index_autor        : int  = batalha.inimigos.index(individual) if inverter else batalha.aliados.index(individual)
-            decisao_individual : list = dec_ini[index_autor]               if inverter else dec_ali[index_autor]
+        inverter           : bool = True if individual in batalha.inimigos else False
 
-            if decisao_individual[0] == Combate.Falar:
-                individual : Aliado
-                CC = individual.dialogo_combate()
+        index_autor        : int  = batalha.inimigos.index(individual) if inverter else batalha.aliados.index(individual)
+        decisao_individual : list = dec_ini[index_autor]               if inverter else dec_ali[index_autor]
 
-                a = Falar( screen , ( CC , batalha , escolha ) )
+        batalha.combate( decisao_individual , inverter = inverter )
 
-                if forcar_fechamento( batalha , a ):
-                    return False
+        # PROCESSANDO A AÇÃO
 
-                continue
+    return armazen != [] 
 
-            resul = batalha.combate( decisao_individual , inverter = inverter )
-            # PROCESSANDO A AÇÃO
+@Enfrentar_Inimigos.Adcional( )
+def Battle_3(
+        screen :Superficie, 
+            info_extra : ...        = None,
+                parente : AI        = None,
+                    eventos:list    = None):
 
-            # ADICIONANDO A NOVA ANIMAÇÃO PRO "ANIM"
-            aliado  : Personagem = batalha.aliados[ decisao_individual[2]] if inverter else batalha.aliados[ decisao_individual[1]]
-            inimigo : Personagem = batalha.inimigos[decisao_individual[1]] if inverter else batalha.inimigos[decisao_individual[2]]
+    batalha : Criar_Batalha     = info_extra[0] # Criar_Batalha(aliados=(...) , inimigos=(...), boss = False)
+    opcoes  : Menu_Batalha      = info_extra[1] # Printar_Opções(cor_geral=(int,int,int),opcoes = (str,str,...), _Printar_Opções__CONTAGEM=0)
+    armazen : list              = info_extra[2] # [(0, <Combate.Atacar: 1>, 0),(1, <Combate.Falar: 3>, None),(2, <Combate.Magia: 2>, 2)] :.Exemplo
+    escolha : MC                = info_extra[3] # BPN([False,0])
 
-            nova_anim : Animacao = opcoes.retornar_animacao( (aliado , inimigo) , inverter )
+    # RENOMEANDO AS VARIAVEIS
+    dec_ali : list = armazen                    # [(Combate.Atacar,0,1),(Combate.Falar,1,None),(Combate.Pular,1,None)]
+    dec_ini : list = batalha.decisao_inimiga    # [(Combate.Atacar,0,2),(Combate.Atacar,1,1),(Combate.Atacar,2,0)]
+    # RENOMEANDO AS VARIAVEIS
 
-            if nova_anim != None:
-                anim.append(nova_anim)
-            # ADICIONANDO A NOVA ANIMAÇÃO PRO "ANIM"
+    a = {
+        Combate.Atacar : 0  ,
+        Combate.Magia  : 1  ,
+        Combate.Falar  : 2  ,
+        Combate.Pular  : 3
+    }
 
-        for anim_expecifica in anim:
-            b = Cena_Battle( screen , ( anim_expecifica , batalha.boss ) ) # os que estiverem running.false não vão rodar
+    original = opcoes.foco
+    # ADICIONANDO A NOVA ANIMAÇÃO PRO "ANIM"
+    for individual in batalha.fila:             # [ Personagem , Personagem , ... ] -> EX: [Caçadora , Esqueleto , Paladino, ...]
+        individual : Personagem
 
+        # PROCESSANDO A AÇÃO
+        inverter           : bool = True if individual in batalha.inimigos else False
+
+        index_autor        : int  = batalha.inimigos.index(individual) if inverter else batalha.aliados.index(individual)
+        decisao_individual : list = dec_ini[index_autor]               if inverter else dec_ali[index_autor]
+
+        aliado  : Personagem = batalha.aliados[ decisao_individual[2]] if inverter else batalha.aliados[ decisao_individual[1]]
+        inimigo : Personagem = batalha.inimigos[decisao_individual[1]] if inverter else batalha.inimigos[decisao_individual[2]]
+
+        opcoes.foco          = a[decisao_individual[0]]
+
+        nova_anim : Animacao = opcoes.retornar_animacao( (aliado , inimigo) , inverter )
+        if nova_anim != None:
+            b = Cena_Battle( screen , ( nova_anim , batalha.boss ) ) # os que estiverem running.false não vão rodar
+            
             if forcar_fechamento( batalha , b ):
                 return False
-        
-        # !HORA DA CENA DE BATALHA!
+            
+        # ADICIONANDO A NOVA ANIMAÇÃO PRO "ANIM"
+
+    opcoes.foco = original
 
     # LIMPANDO AS AÇÕES
     armazen.clear()
     # LIMPANDO AS AÇÕES
-
-    return False
+            
+    return armazen == [] 
 
 @Criar_Fase( 'cena_battle' )
 def Cena_Battle(
@@ -350,12 +412,12 @@ def Falar(
 
     CC      : Caixa_Texto    = info_extra[0]
     batalha : Criar_Batalha  = info_extra[1]
-    printar : Printar        = info_extra[2]
+    printar : MC             = info_extra[2]
     
     if CC.rodando:
         CC( screen )
 
-        printar_batalha( screen , batalha , printar )
+        printar_batalha( screen , printar )
 
     return CC.rodando
 
@@ -368,7 +430,7 @@ def Brilhar_Caixa(
 
     CC      : Caixa_Texto    = info_extra[0]
     batalha : Criar_Batalha  = info_extra[1]
-    printar : BP_chefao      = info_extra[2]
+    printar : MC             = info_extra[2]
 
     for event in eventos:
         event : Event
@@ -391,7 +453,7 @@ def Mover_Caixa(
     
     CC      : Caixa_Texto    = info_extra[0]
     batalha : Criar_Batalha  = info_extra[1]
-    printar : BP_chefao      = info_extra[2]
+    printar : MC             = info_extra[2]
 
     for event in eventos:
         event : Event
@@ -416,7 +478,7 @@ if __name__ == "__main__":
     import pygame
     from perso_box import Paladino,Ladino,Suporte,Caçadora,Maga
 
-    from criadores_batalha.printar_personagens import Printar_Combatentes as PC
+    from criadores_batalha import Mostrar_Combatentes as PC
 
     # pygame setup
     pygame.init()
@@ -426,17 +488,16 @@ if __name__ == "__main__":
     definir_titulo("IntroBattle")
     
 
-    aliados     = (Paladino(),Ladino(),Maga()) 
-    inimigos    = criar_esqueletos()
+    aliados     = (Suporte(),Paladino(),Maga()) 
+    inimigos    = criar_lacaios()
     
     batalha     = Criar_Batalha(aliados,inimigos)
     opcoes      = Menu_Batalha( screen , aliados[0] )
 
-    armazen     = []
-    escolher    = BP_chefao()
-    escolher    = PC()
+    batalha.boss= False
 
-    'batalha.boss = False'
+    armazen     = []
+    escolher    = PC( aliados , inimigos , batalha.boss )
 
     Enfrentar_Inimigos( screen,
                                 (batalha,

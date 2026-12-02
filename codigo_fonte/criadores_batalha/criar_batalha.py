@@ -43,7 +43,6 @@ class Criar_Batalha:
         return (((300,200),(200,300),(300,400)),            # aliados
                         ((900,200),(1000,300),(900,400)))   # inimigos
     
-
     @property
     def vitoria( _ ) -> bool:
         if all([aliado.vida  <= 0 for aliado  in _.aliados ]):
@@ -56,15 +55,14 @@ class Criar_Batalha:
     @property
     def fila( _ ):
         resultado_semi = sorted(
-                        [(int(aliado.VELOCIDADE)  , hash(aliado))  for aliado  in _.aliados ] +
-                        [(int(inimigo.VELOCIDADE) , hash(inimigo)) for inimigo in _.inimigos]
+                        [(int(aliado.VELOCIDADE)  , hash(aliado))  for aliado  in _.aliados  if aliado.vida  > 0 ] +
+                        [(int(inimigo.VELOCIDADE) , hash(inimigo)) for inimigo in _.inimigos if inimigo.vida > 0 ]
                     , reverse= True)
 
         resultado = []
         for rrr in resultado_semi:
             for rrr2 in filter(lambda x: rrr[1] == hash(x),[*_.aliados + _.inimigos]):
                 resultado.append(rrr2)
-
 
         return resultado
 

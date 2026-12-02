@@ -7,6 +7,7 @@ caminho.append(str(raiz))
 
 # ABSTRATOS
 from box_exterior       import Magias
+from box_exterior       import Personagem
 
 # ESSÊNCIAIS
 from box_exterior       import Magi , Stat
@@ -41,9 +42,9 @@ class JatoDAgua(Magias):
         return int(STATUS[Stat.CARGA]) 
 
     @staticmethod
-    def aplicar_efeitos( autor , alvo ):
-        alvo  - Ataque(1) # diminui o dano dos inimigos
-        autor + Defesa(1) # aumenta a defesa do Paladino
+    def aplicar_efeitos( autor :Personagem, alvo :Personagem ):
+        alvo - Ataque(1)
+        autor + Defesa(1)
 
         return None
 

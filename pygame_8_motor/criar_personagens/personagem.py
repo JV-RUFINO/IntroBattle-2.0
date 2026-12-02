@@ -308,7 +308,7 @@ class Personagem(ABC):
             
         return _
 
-    def __textinho_adcional(_, con):
+    def textinho_adcional(_, con):
         reportar_status = ""
 
         for status in _.STATUS:

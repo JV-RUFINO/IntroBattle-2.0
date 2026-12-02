@@ -28,16 +28,28 @@ class Status(ABC):
 
         _.__conteudo = [ numero , numero ]
 
+    @staticmethod
+    @abstractmethod
+    def TIPO() -> Stat:
+        ...
+
     @property
+    @abstractmethod
     def numero( _ ) -> int:
         return _.__conteudo[0]
 
     @numero.getter
+    @abstractmethod   
     def backup( _ ) -> int:
         return _.__conteudo[1]
 
     @numero.setter
+    @abstractmethod
     def numero( _ , novo_numero) -> int:
+        _.alterar_status( novo_numero )
+
+    @abstractmethod
+    def alterar_status( _ , novo_numero : int ) -> list[int, Condicao]:
         if novo_numero >= len(_.niveis_status):
             novo_numero = len(_.niveis_status) - 1
         elif novo_numero < 0:
@@ -52,10 +64,7 @@ class Status(ABC):
         _.__conteudo[0] = novo_numero
         _.condicao      = nova_condicao
 
-    @staticmethod
-    @abstractmethod
-    def TIPO() -> Stat:
-        ...
+        return [novo_numero , nova_condicao]
 
     @property
     @abstractmethod

@@ -64,11 +64,14 @@ class Animacao:
                             Retangulo( screen.get_height()/2 , screen.get_width()/10 , 0 , 0))
 
     def mostrar_personagens( _ , screen : Superficie , posicoes: tuple , boss: bool) -> None:
-        _.aliado.coordenadas  = posicoes[0]
-        _.inimigo.coordenadas = posicoes[1]
+        originais = ( _.aliado.coordenadas , _.inimigo.coordenadas )
+
+        _.aliado.coordenadas  = posicoes[0] ; _.inimigo.coordenadas = posicoes[1]
 
         _.aliado.mostrar_animacao(  screen  , _.tamanho()     )
         _.inimigo.mostrar_animacao( screen  , _.tamanho(boss) )
+
+        _.aliado.coordenadas  = originais[0] ; _.inimigo.coordenadas = originais[1]
 
     def mostrar_dano( _ , screen : Superficie , posicoes: tuple ) -> None:
         texto = _.dano          if _.alvo_perso.vida >= int(_.dano) else "MORTO"
