@@ -250,7 +250,7 @@ class Fluxo_Jogo:
                 if _.dificuldade_jogo >= limite_dificuldade:
                     continuar = fase()
 
-                    if _.batalha.vitoria:
+                    if _.batalha.vitoria and continuar:
                         continue
 
                     break

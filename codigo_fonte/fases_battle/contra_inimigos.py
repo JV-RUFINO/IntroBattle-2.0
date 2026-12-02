@@ -372,8 +372,10 @@ def Battle_3(
         nova_anim : Animacao = opcoes.retornar_animacao( (aliado , inimigo) , inverter )
         if nova_anim != None:
             b = Cena_Battle( screen , ( nova_anim , batalha.boss ) ) # os que estiverem running.false não vão rodar
-            
+
             if forcar_fechamento( batalha , b ):
+                parente.ultimo_evento = b
+
                 return False
             
         # ADICIONANDO A NOVA ANIMAÇÃO PRO "ANIM"
@@ -489,7 +491,7 @@ if __name__ == "__main__":
     
 
     aliados     = (Suporte(),Paladino(),Maga()) 
-    inimigos    = criar_lacaios()
+    inimigos    = criar_esqueletos()
     
     batalha     = Criar_Batalha(aliados,inimigos)
     opcoes      = Menu_Batalha( screen , aliados[0] )
@@ -499,13 +501,14 @@ if __name__ == "__main__":
     armazen     = []
     escolher    = PC( aliados , inimigos , batalha.boss )
 
-    Enfrentar_Inimigos( screen,
+    a = Enfrentar_Inimigos( screen,
                                 (batalha,
                                         opcoes,
                                                 armazen, 
                                                         escolher))
 
     'Falar( screen , ( aliados[1].dialogo_combate() , batalha , escolher ))'
-    
+
+    print(a)
     pygame.quit()
     
