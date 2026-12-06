@@ -1,23 +1,31 @@
-from sys import path as caminho
-from pathlib import Path as Caminhozão
+def ADC_caminhos_simples() -> list:
+    from sys        import path     as caminho
+    from pathlib    import Path     as Caminhozão
 
-arquivo = Caminhozão(__file__).resolve()
-parente , raiz = arquivo.parent, arquivo.parents[1]
-caminho.append(str(raiz))
+    arquivo = str( Caminhozão(__file__).resolve().parents[1] )
+    try:
+        for temporario in caminho:
+            caminho.remove( arquivo )
+    except ValueError:
+        caminho.append( arquivo )
+
+    return caminho
+
+ADC_caminhos_simples()
 
 
 # EXTERIOR
-from codigo_compartilhado    import Linkzin          # linkzin
-from codigo_compartilhado    import Magi             # etiquetas
-from codigo_compartilhado    import porcao_imagens   # spritesheet
-from codigo_compartilhado    import Projetil         # projetil
+from codigo_compartilhado       import Linkzin          # linkzin
+from codigo_compartilhado       import Magi             # etiquetas
+from codigo_compartilhado       import porcao_imagens   # spritesheet
+from codigo_compartilhado       import Projetil         # projetil
 
 # PYGAME 
-from pygame             import image , Surface          
+from pygame                     import image , Surface          
 
 # IMPORTAÇÕES GERAIS
-from abc                import ABC , abstractmethod 
-from os                 import getcwd
+from abc                        import ABC , abstractmethod 
+from os                         import getcwd
 
 
 '=== CÓDIGO REAL ==='

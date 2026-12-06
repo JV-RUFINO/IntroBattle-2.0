@@ -1,9 +1,17 @@
-from sys import path as caminho
-from pathlib import Path as Caminhozão
+def ADC_caminhos_simples() -> list:
+    from sys        import path     as caminho
+    from pathlib    import Path     as Caminhozão
 
-arquivo = Caminhozão(__file__).resolve()
-parente , raiz = arquivo.parent, arquivo.parents[1]
-caminho.append(str(raiz))
+    arquivo = str( Caminhozão(__file__).resolve().parents[1] )
+    try:
+        for temporario in caminho:
+            caminho.remove( arquivo )
+    except ValueError:
+        caminho.append( arquivo )
+
+    return caminho
+
+ADC_caminhos_simples()
 
 # CODIGO COPIADO
 from codigo_compartilhado   import Linkzin
@@ -12,17 +20,17 @@ from codigo_compartilhado   import Imagem_Opcoes
 
 # PARENTE
 try:
-    from dimensoes              import Dimensoes
+    from dimensoes          import Dimensoes
 except ModuleNotFoundError:
-    from .dimensoes              import Dimensoes
+    from .dimensoes         import Dimensoes
 
 # PYGAME
-from pygame                 import Color   as Cor , Surface as Superficie , Rect as Retangulo
-from pygame                 import Surface as Superficie 
-from pygame                 import KEYDOWN as TECLA_SEGURADA , KEYUP as TECLA_APERTADA 
+from pygame                 import Color            as Cor , Surface as Superficie , Rect as Retangulo
+from pygame                 import Surface          as Superficie 
+from pygame                 import KEYDOWN          as TECLA_SEGURADA , KEYUP as TECLA_APERTADA 
 
-from pygame.draw            import rect    as desenhar_retangulo
-from pygame.font            import Font    as Fonte
+from pygame.draw            import rect             as desenhar_retangulo
+from pygame.font            import Font             as Fonte
 from pygame.event           import Event
 
 
@@ -185,7 +193,7 @@ class Botao(Dimensoes):
 
 
 if __name__ == "__main__":
-    from codigo_compartilhado.linkzin  import Linkzin
+    from codigo_compartilhado   import Linkzin
     import pygame
     from os                     import getcwd
     from pygame.event           import get      as capturar_evento

@@ -1,24 +1,35 @@
 # isso aqui é pra ser usado pelos personagens
 from __future__ import annotations
 
+def ADC_caminhos_simples() -> list:
+    from sys        import path     as caminho
+    from pathlib    import Path     as Caminhozão
 
-from sys import path as caminho
-from pathlib import Path as Caminhozão
+    arquivo = str( Caminhozão(__file__).resolve().parents[1] )
+    try:
+        for temporario in caminho:
+            caminho.remove( arquivo )
+    except ValueError:
+        caminho.append( arquivo )
 
-arquivo = Caminhozão(__file__).resolve()
-parente , raiz = arquivo.parent, arquivo.parents[1]
-caminho.append(str(raiz))
+    return caminho
+
+ADC_caminhos_simples()
 
 
 # PYGAME
-from pygame             import image as imagem, Surface as Superficie, Rect as Retangulo, Color as Cor
-from pygame.font        import Font as Fonte
-from pygame.draw        import rect as desenhar_retangulo ,polygon as desenhar_poligono 
-from pygame.transform   import scale as imagem_escala
+from pygame             import image    as imagem , Surface as Superficie , Rect as Retangulo , Color as Cor
+from pygame.font        import Font     as Fonte
+from pygame.draw        import rect     as desenhar_retangulo ,polygon as desenhar_poligono 
+from pygame.transform   import scale    as imagem_escala
 
 # IMPORTAÇÕES GERAIS
 from os                 import getcwd
 from os.path            import join
+
+
+"=== CÓDIGO REAL ==="
+
 
 class texto_decorador: # decorador
     def __init__( _ , imagem , cor: Cor) :

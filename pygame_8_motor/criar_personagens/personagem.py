@@ -1,12 +1,19 @@
 from __future__ import annotations
 
-from sys import path as caminho
-from pathlib import Path as Caminhozão
+def ADC_caminhos_simples() -> list:
+    from sys        import path     as caminho
+    from pathlib    import Path     as Caminhozão
 
-arquivo = Caminhozão(__file__).resolve()
-parente , raiz = arquivo.parent, arquivo.parents[1]
-caminho.append(str(raiz))
+    arquivo = str( Caminhozão(__file__).resolve().parents[1] )
+    try:
+        for temporario in caminho:
+            caminho.remove( arquivo )
+    except ValueError:
+        caminho.append( arquivo )
 
+    return caminho
+
+ADC_caminhos_simples()
 
 # EXTERIOR
 from codigo_compartilhado    import Projetil
@@ -21,12 +28,13 @@ except ImportError:
     from .status             import Status
 
 # PYGAME
-from pygame                 import Surface  as Superficie , Color as Cor
-from pygame.image           import load     as carregar_imagem
+from pygame                  import Surface  as Superficie , Color as Cor
+from pygame.image            import load     as carregar_imagem
 
 # IMPORTAÇÕES GERAIS
-from json                   import load     as carregar_json
-from abc                    import ABC , abstractmethod
+from json                    import load     as carregar_json
+from abc                     import ABC , abstractmethod
+from pathlib                 import Path     as Caminhozão
 
 
 '=== CÓDIGO REAL ==='

@@ -1,18 +1,26 @@
-from sys import path as caminho
-from pathlib import Path as Caminhozão
+def ADC_caminhos_simples() -> list:
+    from sys        import path     as caminho
+    from pathlib    import Path     as Caminhozão
 
-arquivo = Caminhozão(__file__).resolve()
-parente , raiz = arquivo.parent, arquivo.parents[1]
-caminho.append(str(raiz))
+    arquivo = str( Caminhozão(__file__).resolve().parents[1] )
+    try:
+        for temporario in caminho:
+            caminho.remove( arquivo )
+    except ValueError:
+        caminho.append( arquivo )
+
+    return caminho
+
+ADC_caminhos_simples()
 
 # PARENTES
 try:
     from opcoes_gerais                      import Opcoes_Geral as OG
 except ModuleNotFoundError:
-    from codigo_compartilhado.opcoes_gerais import Opcoes_Geral as OG
+    from .opcoes_gerais                     import Opcoes_Geral as OG
 
 # PYGAME
-from pygame          import Color   as Cor 
+from pygame                                 import Color   as Cor 
 
 
 "=== CÓDIGO REAL ==="
@@ -100,7 +108,7 @@ if __name__ == "__main__":
     from os                     import getcwd
     from pygame.event           import get      as capturar_evento
     from pygame.time            import Clock    as Relogio
-    from codigo_compartilhado.linkzin  import Linkzin
+    'from codigo_compartilhado.linkzin  import Linkzin'
     from pygame.image           import load     as carregar_imagem 
     from pygame                 import Surface  as Superficie , KEYDOWN as TECLA_SEGURADA , KEYUP as TECLA_APERTADA , K_LEFT as ESQUERDA , K_RIGHT as DIREITA , K_RETURN as ENTER
     from pygame                 import Event as Evento

@@ -1,37 +1,51 @@
-from sys import path as caminho
-from pathlib import Path as Caminhozão
+def ADC_caminhos_simples() -> list:
+    from sys        import path     as caminho
+    from pathlib    import Path     as Caminhozão
 
-arquivo = Caminhozão(__file__).resolve()
-parente , raiz = arquivo.parent, arquivo.parents[1]
-caminho.append(str(raiz))
+    arquivo = str( Caminhozão(__file__).resolve().parents[1] )
+    try:
+        for temporario in caminho:
+            caminho.remove( arquivo )
+    except ValueError:
+        caminho.append( arquivo )
+
+    return caminho
+
+ADC_caminhos_simples()
 
 try:
     # funcoes compartilhadas
-    from acao_classe        import acao_classe
-    from filtrar_classe     import filtrar_classe
-    from repetidor          import repetidor_de_func
-    from linkzin            import Linkzin
-    from spritesheet        import porcao_imagens, imagem_unica , carregar_tira
+    from simples.acao_classe        import acao_classe
+    from simples.filtrar_classe     import filtrar_classe
+    from simples.repetidor          import repetidor_de_func
+    from simples.linkzin            import Linkzin
+    from simples.spritesheet        import porcao_imagens, imagem_unica , carregar_tira
+    from simples.adc_caminhos       import ADC_caminhos
 
     # classes compartilhadas
-    from cor_opcoes         import Cor_Opcoes
-    from opcoes_gerais      import Opcoes_Geral
-    from imagem_opcoes      import Imagem_Opcoes
-    from projetil           import Projetil
-    from enumeradores       import Condicao , Magi , Stat, Perso , Estado , Combate
-    from caixa_texto        import Caixa_Texto , texto_decorador
+    from complexo.cor_opcoes        import Cor_Opcoes
+    from complexo.opcoes_gerais     import Opcoes_Geral
+    from complexo.imagem_opcoes     import Imagem_Opcoes
+    from complexo.projetil          import Projetil
+    from complexo.caixa_texto       import Caixa_Texto , texto_decorador
+    
+    # enumeradores
+    from enumeradores               import Condicao , Magi , Stat, Perso , Estado , Combate
 except ModuleNotFoundError:
     # funcoes compartilhadas
-    from .acao_classe        import acao_classe
-    from .filtrar_classe     import filtrar_classe
-    from .repetidor          import repetidor_de_func
-    from .linkzin            import Linkzin
-    from .spritesheet        import porcao_imagens, imagem_unica , carregar_tira
+    from .simples.acao_classe       import acao_classe
+    from .simples.filtrar_classe    import filtrar_classe
+    from .simples.repetidor         import repetidor_de_func
+    from .simples.linkzin           import Linkzin
+    from .simples.spritesheet       import porcao_imagens, imagem_unica , carregar_tira
+    from .simples.adc_caminhos      import ADC_caminhos
 
     # classes compartilhadas
-    from .cor_opcoes         import Cor_Opcoes
-    from .opcoes_gerais      import Opcoes_Geral
-    from .imagem_opcoes      import Imagem_Opcoes
-    from .projetil           import Projetil
-    from .enumeradores       import Condicao , Magi , Stat, Perso , Estado , Combate
-    from .caixa_texto        import Caixa_Texto , texto_decorador
+    from .complexo.cor_opcoes       import Cor_Opcoes
+    from .complexo.opcoes_gerais    import Opcoes_Geral
+    from .complexo.imagem_opcoes    import Imagem_Opcoes
+    from .complexo.projetil         import Projetil
+    from .complexo.caixa_texto      import Caixa_Texto , texto_decorador
+
+    # enumeradores
+    from .enumeradores              import Condicao , Magi , Stat, Perso , Estado , Combate

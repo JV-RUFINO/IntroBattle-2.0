@@ -1,14 +1,9 @@
-from sys import path as caminho
-from pathlib import Path as Caminhozão
 
-arquivo = Caminhozão(__file__).resolve()
-parente , raiz = arquivo.parent, arquivo.parents[1]
-caminho.append(str(raiz))
 
 try:
     from repetidor                          import repetidor_de_func
 except ModuleNotFoundError:
-    from codigo_compartilhado.repetidor     import repetidor_de_func
+    from .repetidor                         import repetidor_de_func
 
 
 " === CÓDIGO REAL === "

@@ -2,8 +2,20 @@ from sys import path as caminho
 from pathlib import Path as Caminhozão
 
 arquivo = Caminhozão(__file__).resolve()
-parente , raiz = arquivo.parent, arquivo.parents[1]
-caminho.append(str(raiz))
+caminho.append( str( arquivo.parents[1] ) )
+
+from motor_exterior import ADC_caminhos
+
+'''from os.path import join as juntar_caminhos
+a = ADC_caminhos("ambiente_virtual" , 
+                        "banco_dados" , 
+                                "documentação" , 
+                                        "fonte_jogo" , 
+                                                ".git" , 
+                                                        juntar_caminhos( "pygame_8_motor" , 'amb_virtu' ))'''
+
+print(caminho)
+
 
 # CRIADORES -- BATALHA
 from motor_exterior import Ambiente_Interativo as AI , Criar_Fase 

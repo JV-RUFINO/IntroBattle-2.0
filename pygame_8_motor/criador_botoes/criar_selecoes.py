@@ -1,26 +1,35 @@
-from sys import path as caminho
-from pathlib import Path as Caminhozão
+def ADC_caminhos_simples() -> list:
+    from sys        import path     as caminho
+    from pathlib    import Path     as Caminhozão
 
-arquivo = Caminhozão(__file__).resolve()
-parente , raiz = arquivo.parent, arquivo.parents[1]
-caminho.append(str(raiz))
+    arquivo = str( Caminhozão(__file__).resolve().parents[1] )
+    try:
+        for temporario in caminho:
+            caminho.remove( arquivo )
+    except ValueError:
+        caminho.append( arquivo )
+
+    return caminho
+
+ADC_caminhos_simples()
+
 
 # CODIGO COPIADO
-from codigo_compartilhado   import Cor_Opcoes
-from codigo_compartilhado   import Imagem_Opcoes
+from codigo_compartilhado           import Cor_Opcoes
+from codigo_compartilhado           import Imagem_Opcoes
 
 # PARENTE
 try:
-    from botao                  import Botao
-    from conjunto_botoes        import Conjunto_Botoes
+    from botao                      import Botao
+    from conjunto_botoes            import Conjunto_Botoes
 except ModuleNotFoundError:
-    from .botao                  import Botao
-    from .conjunto_botoes        import Conjunto_Botoes
+    from .botao                     import Botao
+    from .conjunto_botoes           import Conjunto_Botoes
 
 # PYGAME
-from pygame                 import Color    as Cor , Rect as Retangulo
-from pygame                 import Surface  as Superficie 
-from pygame                 import K_RETURN as ENTER
+from pygame                         import Color            as Cor , Rect as Retangulo
+from pygame                         import Surface          as Superficie 
+from pygame                         import K_RETURN         as ENTER
 
 
 "=== CÓDIGO REAL ==="
