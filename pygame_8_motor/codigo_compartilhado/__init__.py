@@ -4,7 +4,7 @@ def ADC_caminhos_simples() -> list:
 
     arquivo = str( Caminhozão(__file__).resolve().parents[1] )
     try:
-        for temporario in caminho:
+        for numero_inutil in range(len(caminho)):
             caminho.remove( arquivo )
     except ValueError:
         caminho.append( arquivo )

@@ -11,6 +11,7 @@ def ADC_caminhos_simples() -> list:
 
     return caminho
 
+
 ADC_caminhos_simples()
 
 
