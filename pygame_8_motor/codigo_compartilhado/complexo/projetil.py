@@ -1,8 +1,25 @@
+def ADC_caminhos_simples() -> list:
+    from sys        import path     as caminho
+    from pathlib    import Path     as Caminhozão
+
+    arquivo = str( Caminhozão(__file__).resolve().parents[1] )
+    try:
+        for numero_inutil in range(len(caminho)):
+            caminho.remove( arquivo )
+    except ValueError:
+        caminho.append( arquivo )
+
+    return caminho
+
+if __name__ == "__main__":
+    ADC_caminhos_simples()
+
+
 from pygame import Surface as Superficie
 
-# SPRITESHEET
 
 '=== CÓDIGO REAL ==='
+
 
 class Projetil:
     def __init__( _ , coordenadas : tuple, animacao: list):

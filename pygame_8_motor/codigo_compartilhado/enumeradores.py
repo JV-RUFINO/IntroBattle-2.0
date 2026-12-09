@@ -1,4 +1,25 @@
+def ADC_caminhos_simples() -> list:
+    from sys        import path     as caminho
+    from pathlib    import Path     as Caminhozão
+
+    arquivo = str( Caminhozão(__file__).resolve().parents[1] )
+    try:
+        for numero_inutil in range(len(caminho)):
+            caminho.remove( arquivo )
+    except ValueError:
+        caminho.append( arquivo )
+
+    return caminho
+
+if __name__ == "__main__":
+    ADC_caminhos_simples()
+
+
 from enum import Enum, auto
+
+
+" === CÓDIGO REAL === "
+
 
 class Perso(Enum):
     Paladino = auto()

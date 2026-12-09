@@ -8,6 +8,8 @@
 from pygame import image , Rect , Surface , RLEACCEL 
 
 
+" === CÓDIGO REAL === "
+
 
 def imagem_unica( sheet: Surface , coordenada : tuple, colorkey : tuple = None): # Carrega uma imagem expecifica de um coordenada expecifica
     "Carrega a imagem de x,y,x+offset,y+offset"
@@ -51,6 +53,9 @@ def carregar_tira( sheet : Surface , coordenadas: tuple , contagem_imagens: int 
         dict_coordenadas.update({ contagem : ( x*(contagem+1) , y , comprimento , largura ) })
 
     return porcao_imagens( sheet , dict_coordenadas , colorkey )
+
+
+" === TESTE === "
 
 
 if __name__ == "__main__":

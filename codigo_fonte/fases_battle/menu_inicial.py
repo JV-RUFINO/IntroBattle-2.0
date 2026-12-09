@@ -1,21 +1,30 @@
-from sys import path as caminho
-from pathlib import Path as Caminhozão
+from __future__ import annotations
 
-arquivo = Caminhozão(__file__).resolve()
-parente , raiz = arquivo.parent, arquivo.parents[1]
-caminho.append(str(raiz))
+def ADC_caminhos_simples() -> list:
+    from sys        import path     as caminho
+    from pathlib    import Path     as Caminhozão
+
+    arquivo = str( Caminhozão(__file__).resolve().parents[1] )
+    try:
+        for temporario in caminho:
+            caminho.remove( arquivo )
+    except ValueError:
+        caminho.append( arquivo )
+
+    return caminho
+
+if __name__ == "__main__":
+    ADC_caminhos_simples()
+
 
 # CRIADORES -- BATALHA
-from motor_exterior import Ambiente_Interativo as AI , Criar_Fase 
+from motor_exterior     import Ambiente_Interativo as AI , Criar_Fase 
 
-from motor_exterior import Seleção_Horizontal
+from motor_exterior     import Seleção_Horizontal
 
-from motor_exterior import Botao
+from motor_exterior     import Botao
 
-from motor_exterior import Cor_Opcoes , Imagem_Opcoes
-
-# CODIGO ANTIGO MEU COPIADO
-'from battle_exterior import Menu_Conjunto'
+from motor_exterior     import Cor_Opcoes , Imagem_Opcoes
 
 # PYGAME
 from pygame             import Surface as Superficie, QUIT as SAIR_X , Color as Cor , Rect as Retangulo

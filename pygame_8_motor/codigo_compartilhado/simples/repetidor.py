@@ -1,16 +1,13 @@
-from sys import path as caminho
-from pathlib import Path as Caminhozão
-
-arquivo = Caminhozão(__file__).resolve()
-parente , raiz = arquivo.parent, arquivo.parents[1]
-caminho.append(str(raiz))
-
 '''
 OBJETIVO: 
         Criar um decorador que repita a execução de uma função para cada classe em um conjunto de classes, 
         permitindo a passagem de argumentos adicionais e a escolha do tipo de iteração (como map ou filter). 
         O decorador também permite habilitar ou desabilitar a função extra que será aplicada às classes.
 '''
+
+
+" === CÓDIGO REAL === "
+
 
 def repetidor_de_func( tipo = map , hablitar_func : bool = True):
     def dec(func):
@@ -31,3 +28,10 @@ def repetidor_de_func( tipo = map , hablitar_func : bool = True):
 
         return wrapper
     return dec
+
+
+" === TESTE === "
+
+
+if __name__ == '__main__':
+    ...

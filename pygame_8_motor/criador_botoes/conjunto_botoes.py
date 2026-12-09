@@ -1,9 +1,18 @@
-from sys import path as caminho
-from pathlib import Path as Caminhozão
+def ADC_caminhos_simples() -> list:
+    from sys        import path     as caminho
+    from pathlib    import Path     as Caminhozão
 
-arquivo = Caminhozão(__file__).resolve()
-parente , raiz = arquivo.parent, arquivo.parents[1]
-caminho.append(str(raiz))
+    arquivo = str( Caminhozão(__file__).resolve().parents[1] )
+    try:
+        for numero_inutil in range(len(caminho)):
+            caminho.remove( arquivo )
+    except ValueError:
+        caminho.append( arquivo )
+
+    return caminho
+
+if __name__ == "__main__":
+    ADC_caminhos_simples()
 
 # CODIGO COPIADO
 from codigo_compartilhado   import repetidor_de_func
@@ -12,9 +21,9 @@ from codigo_compartilhado   import Imagem_Opcoes
 
 # PARENTE
 try:
-    from botao                  import Botao
+    from botao              import Botao
 except ModuleNotFoundError:
-    from .botao                  import Botao
+    from .botao             import Botao
 
 # PYGAME
 from pygame                 import Color    as Cor , Rect as Retangulo

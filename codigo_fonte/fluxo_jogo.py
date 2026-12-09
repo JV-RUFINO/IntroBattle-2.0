@@ -1,9 +1,41 @@
-from sys import path as caminho
-from pathlib import Path as Caminhozão
+from __future__ import annotations
 
-arquivo = Caminhozão(__file__).resolve()
-parente , raiz = arquivo.parent, arquivo.parents[1]
-caminho.append(str(raiz))
+def ADC_caminhos( *excluir_dirs , foco_dir : tuple[str] = "" , incluir_pycache = False ) -> list:
+    'excluir_dirs    = os diretorios que contenham um desses nomes serão excluidos na lista'
+    'foco_dir        = é o diretorio que vai ser usado de referência'
+    'incluir_pycache = define se o __pycache__ será excluido ou não da lista'
+    from pathlib import Path as Caminhozão
+    from sys     import path as caminho
+    from os.path import join as juntar_caminhos
+
+    # VERSÃO ORIGINAL : caminho.append(str(Caminhozão(__file__).resolve().parents[1]))
+    # ALT: [c.resolve() for c in Caminhozão().glob(path.join("**")) if c.is_dir() and '__pycache__' not in str(c)]
+    for caminhozinho in Caminhozão( foco_dir ).glob( juntar_caminhos("**") ):
+        str_caminhozinho = str(caminhozinho)
+
+        if str_caminhozinho in caminho:
+            continue
+
+        elif caminhozinho.is_file():
+            continue
+
+        elif incluir_pycache == False and '__pycache__' in str_caminhozinho:
+            continue
+
+        elif any([ nome_dir in str_caminhozinho for nome_dir in excluir_dirs ]):
+            continue
+
+        caminho.append( str_caminhozinho )
+
+    return caminho
+
+
+if __name__ == "__main__":
+    from pathlib import Path as Caminhozão
+    A = Caminhozão(__file__)
+    
+    a = ADC_caminhos( foco_dir= str( A.parents[0].name ))
+    
 
 try:
     # MOTOR PYGAME
@@ -15,8 +47,6 @@ try:
     from criadores_batalha      import Criar_Batalha
     from criadores_batalha      import Mostrar_Selecao as PSP 
     from criadores_batalha      import Mostrar_Combatentes
-    'from criadores_batalha      import Printar_Chefao'
-    'from criadores_batalha      import PG as Printar_Batalha'
 
     # PERSONAGENS
     from perso_box              import Paladino,Ladino,Suporte,Caçadora,Maga
@@ -38,7 +68,6 @@ except ModuleNotFoundError:
     from .criadores_batalha     import Criar_Batalha
     from .criadores_batalha     import Mostrar_Selecao as PSP
     from .criadores_batalha     import Mostrar_Combatentes
-    'from .criadores_batalha     import Printar'
 
     # PERSONAGENS
     from .perso_box             import Paladino,Ladino,Suporte,Caçadora,Maga
@@ -50,7 +79,7 @@ except ModuleNotFoundError:
     from .fases_battle          import Enfrentar_Inimigos , criar_chefona , criar_esqueletos , criar_lacaios , Menu_Batalha
     from .fases_battle          import Conclusao
 
-# PYGAME
+
 import pygame
 from pygame                     import Surface  as Superficie, Color as Cor, Rect as Retangulo
 from pygame                     import QUIT as SAIR_X , K_RETURN as ENTER , KEYUP
@@ -58,6 +87,7 @@ from pygame.event               import Event
 
 
 '=== CÓDIGO REAL ==='
+
 
 class Fluxo_Jogo:
     def __init__( _ , screen : Superficie ) -> None:

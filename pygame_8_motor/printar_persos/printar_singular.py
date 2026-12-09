@@ -1,9 +1,19 @@
-from sys import path as caminho
-from pathlib import Path as Caminhozão
+def ADC_caminhos_simples() -> list:
+    from sys        import path     as caminho
+    from pathlib    import Path     as Caminhozão
 
-arquivo = Caminhozão(__file__).resolve()
-parente , raiz = arquivo.parent, arquivo.parents[1]
-caminho.append(str(raiz))
+    arquivo = str( Caminhozão(__file__).resolve().parents[1] )
+    try:
+        for numero_inutil in range(len(caminho)):
+            caminho.remove( arquivo )
+    except ValueError:
+        caminho.append( arquivo )
+
+    return caminho
+
+if __name__ == "__main__":
+    ADC_caminhos_simples()
+
 
 # ESSENCIAIS
 from codigo_compartilhado    import Estado 
@@ -16,7 +26,7 @@ from pygame                  import Surface     as Superficie
 
 # IMPORTAÇÕES GERAIS
 
-from dataclasses import dataclass
+from dataclasses             import dataclass
 
 
 '=== CÓGIGO REAL ==='
@@ -124,3 +134,10 @@ if __name__ == "__main__":
         clock.tick(60)  # limits FPS to 60
 
     pygame.quit()
+
+
+'=== TESTES ==='
+
+
+if __name__ == "__main__":
+    ...
