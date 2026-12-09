@@ -19,7 +19,6 @@ if __name__ == "__main__":
     ADC_caminhos_simples()
 
 
-
 # IMPORTANDO O JOGO
 from codigo_fonte       import Fluxo_Jogo , Linkzin
 # IMPORTANDO O JOGO
@@ -27,8 +26,6 @@ from codigo_fonte       import Fluxo_Jogo , Linkzin
 from pygame             import init     as iniciar_pygame   , quit          as encerrar_pygame
 from pygame.display     import set_mode as definir_janela   , set_caption   as definir_titulo , set_icon as definir_icone
 from pygame.image       import load
-
-from os                 import getcwd , path
 
 
 '=== CÓDIGO REAL ==='
